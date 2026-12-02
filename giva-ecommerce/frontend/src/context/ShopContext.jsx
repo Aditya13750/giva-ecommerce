@@ -28,13 +28,70 @@ const sampleProducts = [
   { id: 'gift-set-valentine', name: 'Rose Gold Princess Set of Three', description: 'A coordinated pendant, ring and earrings gifting set.', image_url: 'https://cdn.shopify.com/s/files/1/0061/8378/0442/files/PD01991_ER053_R01615_5.jpg?v=1714043075', original_price: 16799, selling_price: 9699, category: 'Gifts', inventory: 15, rating: 4.9, rating_count: 138 }
 ]
 
-const localImageFor = product => {
+export const localImageFor = product => {
+  const name = String(product.name || '').toLowerCase()
   const category = String(product.category || '').toLowerCase()
-  if (category.includes('ring')) return String(product.name || '').includes('Butterfly') ? '/assets/ring-butterfly.jpg' : '/assets/ring.jpg'
+  if (name.includes('925 sterling silver charm finger ring') || name.includes('silver charm finger ring')) return '/assets/silver-charm-ring.jpeg'
+  if (category.includes('ring')) return name.includes('butterfly') ? '/assets/ring-butterfly.jpg' : '/assets/ring.jpg'
   if (category.includes('earring')) return '/assets/earrings.jpg'
   if (category.includes('bracelet')) return '/assets/bracelet.jpg'
   if (category.includes('pendant') || category.includes('necklace')) return '/assets/pendant.jpg'
   return '/assets/ring.jpg'
+}
+
+const productNameKey = product => String(product.name || '').trim().toLowerCase()
+const publicProductAssets = new Map([
+  ['silver-charm-ring.jpeg', '/assets/silver-charm-ring.jpeg'],
+  ['product.jpeg', '/assets/silver-charm-ring.jpeg'],
+  ['ring-thumb.jpg', '/assets/silver-charm-ring.jpeg'],
+  ['ring.jpg', '/assets/ring.jpg'],
+  ['ring-butterfly.jpg', '/assets/ring-butterfly.jpg'],
+  ['earrings.jpg', '/assets/earrings.jpg'],
+  ['bracelet.jpg', '/assets/bracelet.jpg'],
+  ['pendant.jpg', '/assets/pendant.jpg']
+])
+
+export const resolveProductImageUrl = product => {
+  const image = String(product.image_url || '').trim()
+  const name = productNameKey(product)
+  const isCharmRing = name.includes('925 sterling silver charm finger ring') || name.includes('silver charm finger ring')
+  const sampleMatch = sampleProducts.find(sample => productNameKey(sample) === name)
+
+  if (isCharmRing) {
+    return '/assets/silver-charm-ring.jpeg'
+  }
+
+  if (!image) return sampleMatch?.image_url || ''
+  const imageBasename = image.split(/[\\/]/).pop()?.split('?')[0].toLowerCase()
+  const bundledAsset = publicProductAssets.get(imageBasename)
+  if (bundledAsset && (/assets[\\/]/i.test(image) || /^(?:file:|[a-z]:[\\/]|\\\\)/i.test(image))) return bundledAsset
+  if (/^(?:file:|[a-z]:[\\/]|\\\\)/i.test(image)) return sampleMatch?.image_url || ''
+
+  if (/^https?:\/\//i.test(image)) {
+    try {
+      const url = new URL(image)
+      if (url.hostname === 'localhost' || url.hostname === '127.0.0.1' || url.hostname === '0.0.0.0') {
+        return sampleMatch?.image_url || ''
+      }
+      const configuredApiUrl = import.meta.env.VITE_API_URL || ''
+      let configuredApiHost = ''
+      if (configuredApiUrl) {
+        try { configuredApiHost = new URL(configuredApiUrl, 'https://app.invalid').hostname.toLowerCase() } catch {}
+      }
+      if (url.hostname.toLowerCase() === configuredApiHost && url.pathname.toLowerCase().startsWith('/assets/')) {
+        return publicProductAssets.get(url.pathname.split('/').pop()?.toLowerCase()) || sampleMatch?.image_url || ''
+      }
+      if (url.protocol === 'http:') url.protocol = 'https:'
+      return url.href
+    } catch {
+      return sampleMatch?.image_url || ''
+    }
+  }
+
+  if (image.startsWith('//')) return `https:${image}`
+  if (/^assets\\//i.test(image)) return `/${image}`
+  if (/^\/assets\//i.test(image)) return publicProductAssets.get(image.split('/').pop()?.toLowerCase()) || image
+  return image
 }
 
 export function ShopProvider({ children }) {
@@ -51,7 +108,7 @@ export function ShopProvider({ children }) {
         const localMatch = sampleProducts.find(p => p.category === item.category) || sampleProducts[index % sampleProducts.length]
         return {
           ...item,
-          image_url: item.image_url || localImageFor(item),
+          image_url: resolveProductImageUrl(item),
           selling_price: item.selling_price || localMatch?.selling_price,
           original_price: item.original_price || localMatch?.original_price,
           rating: localMatch?.rating || 4.5,
@@ -83,9 +140,21 @@ export function ShopProvider({ children }) {
     return next
   })
 
+  const logout = () => {
+    localStorage.removeItem('giva_access')
+    localStorage.removeItem('giva_refresh')
+    localStorage.removeItem('giva_user')
+    localStorage.removeItem('giva_orders')
+    localStorage.setItem('giva_cart', '[]')
+    localStorage.setItem('giva_wishlist', '[]')
+    setUser(null)
+    setCart([])
+    setWishlist([])
+  }
+
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0)
   const subtotal = cart.reduce((sum, item) => sum + Number(item.selling_price || item.price || 0) * item.quantity, 0)
 
-  const value = useMemo(() => ({ products, cart, wishlist, user, setUser, loading, setLoading, addToCart, removeFromCart, toggleWishlist, cartCount, subtotal }), [products, cart, wishlist, user, loading, cartCount, subtotal])
+  const value = useMemo(() => ({ products, cart, wishlist, user, setUser, logout, loading, setLoading, addToCart, removeFromCart, toggleWishlist, cartCount, subtotal }), [products, cart, wishlist, user, loading, cartCount, subtotal])
   return <ShopContext.Provider value={value}>{children}</ShopContext.Provider>
 }

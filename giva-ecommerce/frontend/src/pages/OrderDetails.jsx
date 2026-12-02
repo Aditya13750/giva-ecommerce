@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
-import { useShop } from '../context/ShopContext.jsx'
+import { resolveProductImageUrl, useShop } from '../context/ShopContext.jsx'
 import api from '../services/api.js'
 
 export default function OrderDetails() {
@@ -37,13 +37,15 @@ export default function OrderDetails() {
 
     const { order, items, events } = data
     const address = [order.shipping_address, order.shipping_city, order.shipping_state, order.shipping_pincode].filter(Boolean).join(', ')
+    const eventSequence = ['Order Confirmed', 'Seller Processed', 'Picked Up', 'Shipped', 'Hub Received', 'Delivery Attempted', 'Out For Delivery', 'Delivered', 'Return Cancelled']
+    const orderedEvents = [...events].sort((a, b) => eventSequence.indexOf(a.event_name) - eventSequence.indexOf(b.event_name))
 
     return <section className="order-details-page">
       <h1>{tracking ? 'Track Order' : 'Order Details'}</h1>
       <div className="reference-order-summary">
         {items.map(item => <div className="order-detail-product" key={item.id}>
-          <div className="order-detail-thumb"><img src={item.image_url || '/assets/ring-thumb.jpg'} alt={item.name} /></div>
-          <div><h2>{item.name}</h2><p>{item.description}</p><p>Quantity: {item.quantity}</p></div>
+          <div className="order-detail-thumb">{resolveProductImageUrl(item) && <img src={resolveProductImageUrl(item)} alt={item.name} onError={event=>event.currentTarget.remove()}/>}</div>
+          <div><h2>{item.name}</h2><p>{item.description}</p><p>Quantity: {item.quantity}</p><p><del>₹{Number(item.original_price || 0).toLocaleString('en-IN')}</del> <b>₹{Number(item.selling_price || 0).toLocaleString('en-IN')}</b></p></div>
         </div>)}
         <p>Order ID: {order.order_number}</p>
         <p>Placed: {new Date(order.order_date).toLocaleDateString('en-IN')}</p>
@@ -52,7 +54,7 @@ export default function OrderDetails() {
         {address && <p><b>Delivery address:</b> {address}</p>}
         <p><b>Status:</b> {order.status}</p>
       </div>
-      <div className="timeline">{events.map(event => <article className="timeline-event" key={event.id}>
+      <div className="timeline">{orderedEvents.map(event => <article className="timeline-event" key={event.id}>
         <i className={event.status || 'completed'}/><div>
           <div className="event-head"><h2>{event.event_name}</h2><span>{event.event_date}</span></div>
           <p>{event.description}</p>

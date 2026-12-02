@@ -182,7 +182,8 @@ app.get('/api/orders', authRequired, async (req, res) => {
     SELECT o.*,
       COALESCE(json_agg(json_build_object(
         'id', p.id, 'name', p.name, 'description', p.description,
-        'image_url', p.image_url, 'quantity', oi.quantity, 'selling_price', oi.unit_price
+        'image_url', p.image_url, 'quantity', oi.quantity, 'selling_price', oi.unit_price,
+        'original_price', p.original_price
       )) FILTER (WHERE oi.id IS NOT NULL), '[]') AS items
     FROM orders o
     LEFT JOIN order_items oi ON oi.order_id = o.id
@@ -199,7 +200,7 @@ app.get('/api/orders/:id', authRequired, async (req, res) => {
   const order = await pool.query('SELECT * FROM orders WHERE id=$1 AND user_id=$2', [req.params.id, req.user.sub])
   if (!order.rows[0]) return res.status(404).json({ error: 'Order not found' })
   const [items, events] = await Promise.all([
-    pool.query('SELECT oi.*,p.name,p.description,p.image_url,p.category,oi.unit_price AS selling_price FROM order_items oi JOIN products p ON p.id=oi.product_id WHERE oi.order_id=$1', [order.rows[0].id]),
+    pool.query('SELECT oi.*,p.name,p.description,p.image_url,p.category,p.original_price,oi.unit_price AS selling_price FROM order_items oi JOIN products p ON p.id=oi.product_id WHERE oi.order_id=$1', [order.rows[0].id]),
     pool.query('SELECT * FROM order_tracking_events WHERE order_id=$1 ORDER BY id', [order.rows[0].id])
   ])
   res.json({ order: order.rows[0], items: items.rows, events: events.rows })

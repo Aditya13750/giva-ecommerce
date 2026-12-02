@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useShop } from '../context/ShopContext.jsx'
+import { resolveProductImageUrl, useShop } from '../context/ShopContext.jsx'
 import api from '../services/api.js'
 
 export default function Orders() {
@@ -40,8 +40,8 @@ export default function Orders() {
     return <article className="order-card" key={order.id}>
       <div className="order-status">{order.status}</div>
       {(order.items || []).map((item,index) => <div className="order-product" key={`${order.id}-${item.id || index}`}>
-        <div className="order-thumb"><img src={item.image_url || '/assets/ring-thumb.jpg'} alt={item.name}/></div>
-        <div><h2>{item.name}</h2>{item.description && <p>{item.description}</p>}<p>Quantity: {item.quantity || 1}</p></div>
+        <div className="order-thumb">{resolveProductImageUrl(item) && <img src={resolveProductImageUrl(item)} alt={item.name} onError={event=>event.currentTarget.remove()}/>}</div>
+        <div><h2>{item.name}</h2>{item.description && <p>{item.description}</p>}<p>Quantity: {item.quantity || 1}</p><p><del>₹{Number(item.original_price || 0).toLocaleString('en-IN')}</del> <b>₹{Number(item.selling_price || 0).toLocaleString('en-IN')}</b></p></div>
       </div>)}
       <div className="order-meta"><p><b>Order ID:</b> {order.order_number}</p><p><b>Placed:</b> {new Date(order.order_date).toLocaleDateString('en-IN')}</p></div>
       <div className="order-summary"><div><span>Subtotal</span><b>₹{Number(order.subtotal || 0).toLocaleString('en-IN')}</b></div><div><span>Discount</span><b>-₹{Number(order.discount || 0).toLocaleString('en-IN')}</b></div><div><span>Delivery</span><b>₹{Number(order.delivery_charge || 0).toLocaleString('en-IN')}</b></div><div className="total"><span>Final payable</span><b>₹{Number(order.final_amount || 0).toLocaleString('en-IN')}</b></div></div>

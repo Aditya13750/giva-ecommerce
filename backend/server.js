@@ -24,7 +24,7 @@ app.use(express.json({ limit: '1mb' }));
 const exactProduct = {
   id: 'demo-ring', name: 'GIVA 925 Sterling Silver Charm Finger Ring',
   description: '925 Sterling Silver Charm fingerRing, Adjustable Rings For Women.',
-  image_url: '/assets/product.jpeg', original_price: 5499, selling_price: 1819,
+  image_url: '/assets/silver-charm-ring.jpeg', original_price: 5499, selling_price: 1819,
   category: 'Rings', colour: 'Silver', size: 'Adjustable', plating: 'Rhodium',
   rating: 4.2, rating_count: 123,
 };
@@ -71,7 +71,6 @@ async function initializeDemoAccount() {
       VALUES ($1, $2, $3, 5499, 1819, 'Rings') RETURNING id
     `, [exactProduct.name, exactProduct.description, exactProduct.image_url]);
   }
-
   const order = await pool.query(`
     INSERT INTO orders (
       user_id, order_number, order_date, status, subtotal, discount, delivery_charge,
@@ -165,7 +164,7 @@ app.get('/api/orders', authRequired, async (req, res) => {
   const result = await pool.query(`
     SELECT o.*, COALESCE(json_agg(json_build_object(
       'id', p.id, 'name', p.name, 'description', p.description, 'image_url', p.image_url,
-      'quantity', oi.quantity, 'selling_price', oi.unit_price
+      'quantity', oi.quantity, 'selling_price', oi.unit_price, 'original_price', p.original_price
     )) FILTER (WHERE oi.id IS NOT NULL), '[]') AS items
     FROM orders o
     LEFT JOIN order_items oi ON oi.order_id = o.id
@@ -181,7 +180,7 @@ app.get('/api/orders/:id', authRequired, async (req, res) => {
   const order = await pool.query('SELECT * FROM orders WHERE id = $1 AND user_id = $2', [req.params.id, req.user.sub]);
   if (!order.rows[0]) return res.status(404).json({ error: 'Order not found' });
   const [items, events] = await Promise.all([
-    pool.query('SELECT oi.*, p.name, p.description, p.image_url, p.category, oi.unit_price AS selling_price FROM order_items oi JOIN products p ON p.id = oi.product_id WHERE oi.order_id = $1', [order.rows[0].id]),
+    pool.query('SELECT oi.*, p.name, p.description, p.image_url, p.category, p.original_price, oi.unit_price AS selling_price FROM order_items oi JOIN products p ON p.id = oi.product_id WHERE oi.order_id = $1', [order.rows[0].id]),
     pool.query(`SELECT id, event_name, ${trackingDescriptionColumn} AS description, event_date, event_time, ${trackingStatusColumn} AS status FROM order_tracking_events WHERE order_id = $1 ORDER BY id`, [order.rows[0].id])
   ]);
   res.json({ order: order.rows[0], items: items.rows, events: events.rows });

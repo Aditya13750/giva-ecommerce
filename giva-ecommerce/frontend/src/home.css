@@ -105,12 +105,30 @@
   background: #f8f5f2;
 }
 
+.account-nav button,
+.menu-logout {
+  border: 0;
+  background: transparent;
+  color: #242024;
+  cursor: pointer;
+}
+
+.menu-logout {
+  min-height: 50px;
+  border-top: 1px solid #f0eeee !important;
+  text-align: left;
+}
+
 @keyframes menu-slide-in {
   from { transform: translateX(-100%); }
   to { transform: translateX(0); }
 }
 
 @media (max-width: 900px) {
+  .account-nav > .account-profile {
+    display: flex !important;
+  }
+
   .category-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
   }
@@ -122,14 +140,32 @@
 
 @media (max-width: 520px) {
   .nav-wrap {
-    gap: 6px !important;
-    padding-right: 10px !important;
-    padding-left: 10px !important;
+    gap: 4px !important;
+    padding-right: 8px !important;
+    padding-left: 8px !important;
   }
 
   .search {
-    width: 72px !important;
-    flex: 0 1 72px !important;
+    width: 64px !important;
+    flex: 0 1 64px !important;
+  }
+
+  .account-nav {
+    gap: 6px !important;
+    font-size: 12px;
+  }
+
+  .account-nav > a[aria-label="Wishlist"] {
+    display: none !important;
+  }
+
+  .account-nav > .account-profile.is-signed-in {
+    display: none !important;
+  }
+
+  .account-nav .account-logout {
+    padding: 4px 0;
+    font-size: 12px;
   }
 
   .search input::placeholder {

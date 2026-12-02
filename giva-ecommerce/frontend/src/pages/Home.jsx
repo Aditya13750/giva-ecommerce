@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { useShop } from '../context/ShopContext.jsx'
+import { resolveProductImageUrl, useShop } from '../context/ShopContext.jsx'
 
 const categories = [
   ['Rings','/assets/ring.jpg'],
@@ -12,8 +12,7 @@ const categories = [
 ]
 
 const hideFailedImage = event => {
-  event.currentTarget.onerror = null
-  event.currentTarget.src = '/assets/ring.jpg'
+  event.currentTarget.remove()
 }
 
 export default function Home() {
@@ -28,5 +27,5 @@ export default function Home() {
 
 export function ProductGrid({ products }) {
   const { toggleWishlist, wishlist } = useShop()
-  return <div className="product-grid">{products.map(p=><article className="product-card" key={p.id}><Link to={`/product/${p.id}`}><div className="product-image">{p.image_url ? <img src={p.image_url} alt={p.name} loading="lazy" onError={hideFailedImage}/> : <div className="jewel-symbol">◆</div>}</div><h3>{p.name}</h3><p className="price"><b>₹{Number(p.selling_price).toLocaleString('en-IN')}</b><del>₹{Number(p.original_price).toLocaleString('en-IN')}</del></p><small>★ {p.rating || '4.5'} | {p.rating_count || '100'} ratings</small></Link><button className="wish" aria-label="Add to wishlist" onClick={()=>toggleWishlist(p)}>{wishlist.some(x=>x.id===p.id)?'♥':'♡'}</button></article>)}</div>
+  return <div className="product-grid">{products.map(p=><article className="product-card" key={p.id}><Link to={`/product/${p.id}`}><div className="product-image">{p.image_url ? <img src={resolveProductImageUrl(p)} alt={p.name} loading="lazy" onError={hideFailedImage}/> : <div className="jewel-symbol">◆</div>}</div><h3>{p.name}</h3><p className="price"><b>₹{Number(p.selling_price).toLocaleString('en-IN')}</b><del>₹{Number(p.original_price).toLocaleString('en-IN')}</del></p><small>★ {p.rating || '4.5'} | {p.rating_count || '100'} ratings</small></Link><button className="wish" aria-label="Add to wishlist" onClick={()=>toggleWishlist(p)}>{wishlist.some(x=>x.id===p.id)?'♥':'♡'}</button></article>)}</div>
 }
