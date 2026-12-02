@@ -5,7 +5,7 @@ import api from '../services/api.js'
 
 export default function Login() {
   const [mode,setMode]=useState('phone')
-  const [phone,setPhone]=useState('9560489607')
+  const [phone,setPhone]=useState('')
   const [password,setPassword]=useState('')
   const [otp,setOtp]=useState('')
   const [message,setMessage]=useState('')
