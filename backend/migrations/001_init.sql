@@ -42,7 +42,7 @@ CREATE TABLE IF NOT EXISTS cart (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), 
 CREATE TABLE IF NOT EXISTS promotions (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), name TEXT NOT NULL, discount_percentage INTEGER, active BOOLEAN DEFAULT true);
 
 INSERT INTO products (name, description, image_url, original_price, selling_price, category, colour, size, plating, rating, rating_count)
-VALUES ('GIVA 925 Sterling Silver Charm Finger Ring', '925 Sterling Silver Charm fingerRing, Adjustable Rings For Women.', '/assets/silver-charm-ring.jpeg', 5499, 1819, 'Rings', 'Silver', 'Adjustable', 'Rhodium', 4.2, 123)
+VALUES ('GIVA 925 Sterling Silver Charm Finger Ring', '925 Sterling Silver Charm fingerRing, Adjustable Rings For Women.', '/assets/ring-thumb.jpg', 5499, 1819, 'Rings', 'Silver', 'Adjustable', 'Rhodium', 4.2, 123)
 ON CONFLICT DO NOTHING;
 
 INSERT INTO orders (order_number, order_date, status, subtotal, discount, delivery_charge, final_amount, payment_status, payment_method, record_type)

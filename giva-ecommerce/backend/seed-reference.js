@@ -28,7 +28,7 @@ try {
     `, [
       'GIVA 925 Sterling Silver Charm Finger Ring',
       '925 Sterling Silver Charm fingerRing, Adjustable Rings For Women & Girls Sterling Silver Cubic Zirconia Rhodium Plated Ring.',
-      '/assets/silver-charm-ring.jpeg'
+      '/assets/ring-thumb.jpg'
     ])
   }
   const orderResult = await pool.query(`

@@ -31,7 +31,7 @@ const sampleProducts = [
 export const localImageFor = product => {
   const name = String(product.name || '').toLowerCase()
   const category = String(product.category || '').toLowerCase()
-  if (name.includes('925 sterling silver charm finger ring') || name.includes('silver charm finger ring')) return '/assets/silver-charm-ring.jpeg'
+  if (name.includes('925 sterling silver charm finger ring') || name.includes('silver charm finger ring')) return '/assets/ring-thumb.jpg'
   if (category.includes('ring')) return name.includes('butterfly') ? '/assets/ring-butterfly.jpg' : '/assets/ring.jpg'
   if (category.includes('earring')) return '/assets/earrings.jpg'
   if (category.includes('bracelet')) return '/assets/bracelet.jpg'
@@ -41,9 +41,9 @@ export const localImageFor = product => {
 
 const productNameKey = product => String(product.name || '').trim().toLowerCase()
 const publicProductAssets = new Map([
-  ['silver-charm-ring.jpeg', '/assets/silver-charm-ring.jpeg'],
-  ['product.jpeg', '/assets/silver-charm-ring.jpeg'],
-  ['ring-thumb.jpg', '/assets/silver-charm-ring.jpeg'],
+  ['silver-charm-ring.jpeg', '/assets/ring-thumb.jpg'],
+  ['product.jpeg', '/assets/ring-thumb.jpg'],
+  ['ring-thumb.jpg', '/assets/ring-thumb.jpg'],
   ['ring.jpg', '/assets/ring.jpg'],
   ['ring-butterfly.jpg', '/assets/ring-butterfly.jpg'],
   ['earrings.jpg', '/assets/earrings.jpg'],
@@ -58,7 +58,7 @@ export const resolveProductImageUrl = product => {
   const sampleMatch = sampleProducts.find(sample => productNameKey(sample) === name)
 
   if (isCharmRing) {
-    return '/assets/silver-charm-ring.jpeg'
+    return '/assets/ring-thumb.jpg'
   }
 
   if (!image) return sampleMatch?.image_url || ''

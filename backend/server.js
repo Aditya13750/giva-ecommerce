@@ -24,7 +24,7 @@ app.use(express.json({ limit: '1mb' }));
 const exactProduct = {
   id: 'demo-ring', name: 'GIVA 925 Sterling Silver Charm Finger Ring',
   description: '925 Sterling Silver Charm fingerRing, Adjustable Rings For Women.',
-  image_url: '/assets/silver-charm-ring.jpeg', original_price: 5499, selling_price: 1819,
+  image_url: '/assets/ring-thumb.jpg', original_price: 5499, selling_price: 1819,
   category: 'Rings', colour: 'Silver', size: 'Adjustable', plating: 'Rhodium',
   rating: 4.2, rating_count: 123,
 };
