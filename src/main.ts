@@ -30,6 +30,7 @@ const state = {
   locationGranted: false,
   locationText: 'Gurugram 122001',
   selectedProductId: 1,
+  activeCollection: 'Silver',
   paymentMethod: '',
   demoOrderPlaced: false,
   user: savedUser ? JSON.parse(savedUser) as DemoUser : null,
@@ -45,12 +46,12 @@ const state = {
 }
 
 const products = [
-  { id: 1, name: '925 Silver Charm Finger Ring', price: 1819, mrp: 5499, rating: '4.2', reviews: '123', image: productImage, tag: 'Bestseller' },
-  { id: 2, name: 'Silver Evil Eye Bracelet', price: 5599, mrp: 8999, rating: '4.8', reviews: '1.4k', image: 'https://cdn.shopify.com/s/files/1/0061/8378/0442/files/BR0713_1_6788a31f-58df-44de-9b4b-cbdaee88f214.jpg?v=1786452180', tag: 'New' },
-  { id: 3, name: 'Rose Gold Heart Pendant', price: 2499, mrp: 3999, rating: '4.6', reviews: '842', image: 'https://cdn.shopify.com/s/files/1/0061/8378/0442/files/PD01476_1_9aea172c-9155-4d45-8ecd-01ac9cca5002.jpg?v=1789896892', tag: 'Trending' },
-  { id: 4, name: 'Silver Zircon Hoop Earrings', price: 3299, mrp: 4999, rating: '4.5', reviews: '620', image: 'https://cdn.shopify.com/s/files/1/0061/8378/0442/files/ER0289_1_52e22345-46e3-44c6-a530-01330de517db.jpg?v=1786451788', tag: 'Popular' },
-  { id: 5, name: 'Gold Plated Chain Necklace', price: 4299, mrp: 6999, rating: '4.7', reviews: '510', image: 'https://cdn.shopify.com/s/files/1/0061/8378/0442/files/CH0204_1_9de2c4c8-7db2-479d-80b0-d52a8f09ac4c.jpg?v=1786592764', tag: 'New' },
-  { id: 6, name: 'Men’s Silver Curb Chain', price: 2999, mrp: 4499, rating: '4.4', reviews: '380', image: 'https://cdn.shopify.com/s/files/1/0061/8378/0442/files/CH0230_1_6e7f3935-c72d-43b0-abd0-f686f28bf597.jpg?v=1786452075', tag: 'Bestseller' },
+  { id: 1, name: '925 Silver Charm Finger Ring', price: 1819, mrp: 5499, rating: '4.2', reviews: '123', image: productImage, collections: ['Silver','Demifine'], tag: 'Bestseller' },
+  { id: 2, name: 'Silver Evil Eye Bracelet', price: 5599, mrp: 8999, rating: '4.8', reviews: '1.4k', image: 'https://cdn.shopify.com/s/files/1/0061/8378/0442/files/BR0713_1_6788a31f-58df-44de-9b4b-cbdaee88f214.jpg?v=1786452180', collections: ['Silver','Demifine'], tag: 'New' },
+  { id: 3, name: 'Rose Gold Heart Pendant', price: 2499, mrp: 3999, rating: '4.6', reviews: '842', image: 'https://cdn.shopify.com/s/files/1/0061/8378/0442/files/PD01476_1_9aea172c-9155-4d45-8ecd-01ac9cca5002.jpg?v=1789896892', collections: ['Gold','Demifine'], tag: 'Trending' },
+  { id: 4, name: 'Silver Zircon Hoop Earrings', price: 3299, mrp: 4999, rating: '4.5', reviews: '620', image: 'https://cdn.shopify.com/s/files/1/0061/8378/0442/files/ER0289_1_52e22345-46e3-44c6-a530-01330de517db.jpg?v=1786451788', collections: ['Silver','Demifine'], tag: 'Popular' },
+  { id: 5, name: 'Gold Plated Chain Necklace', price: 4299, mrp: 6999, rating: '4.7', reviews: '510', image: 'https://cdn.shopify.com/s/files/1/0061/8378/0442/files/CH0204_1_9de2c4c8-7db2-479d-80b0-d52a8f09ac4c.jpg?v=1786592764', collections: ['Gold'], tag: 'New' },
+  { id: 6, name: 'Men’s Silver Curb Chain', price: 2999, mrp: 4499, rating: '4.4', reviews: '380', image: 'https://cdn.shopify.com/s/files/1/0061/8378/0442/files/CH0230_1_6e7f3935-c72d-43b0-abd0-f686f28bf597.jpg?v=1786452075', collections: ['Silver'], tag: 'Bestseller' },
 ]
 
 function icon(name: string, size = 22) {
@@ -140,7 +141,9 @@ function productCard(p: typeof products[number], compact = false) {
 }
 
 function home() {
-  return `${header()}<main class="page home-page"><section class="store-strip" id="open-location"><span>⌖ Nearest store is 0.2 km away</span><button>Navigate ›</button></section><div class="content-pad"><div class="search-row"><button class="search" id="open-search"><span>GIVA</span><em>${state.search || 'Search "Collection"'}</em>${icon('search')}</button><button class="store-btn" data-nav="stores">${icon('stores')}<b>Find<br/>Stores</b></button></div><div class="tabs"><button>Gold</button><button class="active">Silver</button><button>Demifine</button></div><div class="hero-banner"><div><small>Love for Silver</small><b>UPTO</b><strong>50% OFF</strong><span>on silver jewellery</span></div><div class="hero-ring"></div></div><div class="dots"><i></i><i class="active"></i><i></i><i></i></div><div class="category-grid">${[['Pendants','◇'],['Rings','○'],['Earrings','◊'],['Bracelets','⌁'],['Mangalsutra','⋈'],['New Launch','✦'],['Men\'s','◆'],['Gift Cards','▱']].map(([name,symbol]) => `<button data-category="${name}"><span class="category-art">${symbol}</span><b>${name}</b></button>`).join('')}</div><div class="section-head"><h2>Best Sellers</h2><button data-nav="categories">View all</button></div><div class="product-row">${products.slice(0,5).map(p => productCard(p, true)).join('')}</div><div class="section-head"><h2>GIVA Essentials</h2><button data-nav="categories">View all</button></div><div class="product-row">${products.slice(1).map(p => productCard(p, true)).join('')}</div></div></main>${bottomNav('home')}`
+  const collectionProducts = products.filter(product => product.collections.includes(state.activeCollection))
+  const collectionCopy = state.activeCollection === 'Gold' ? 'Golden signatures' : state.activeCollection === 'Demifine' ? 'Everyday fine details' : 'Love for Silver'
+  return `${header()}<main class="page home-page"><section class="store-strip" id="open-location"><span>⌖ Nearest store is 0.2 km away</span><button>Navigate ›</button></section><div class="content-pad"><div class="search-row"><button class="search" id="open-search"><span>GIVA</span><em>${state.search || 'Search "Collection"'}</em>${icon('search')}</button><button class="store-btn" data-nav="stores">${icon('stores')}<b>Find<br/>Stores</b></button></div><div class="tabs">${['Gold','Silver','Demifine'].map(collection=>`<button class="${state.activeCollection===collection?'active':''}" data-collection="${collection}">${collection}</button>`).join('')}</div><div class="hero-banner"><div><small>${collectionCopy}</small><b>UPTO</b><strong>50% OFF</strong><span>on ${state.activeCollection.toLowerCase()} jewellery</span></div><div class="hero-ring"></div></div><div class="dots"><i></i><i class="active"></i><i></i><i></i></div><div class="category-grid">${[['Pendants','◇'],['Rings','○'],['Earrings','◊'],['Bracelets','⌁'],['Mangalsutra','⋈'],['New Launch','✦'],['Men\'s','◆'],['Gift Cards','▱']].map(([name,symbol]) => `<button data-category="${name}"><span class="category-art">${symbol}</span><b>${name}</b></button>`).join('')}</div><div class="section-head"><h2>${state.activeCollection} Best Sellers</h2><button data-nav="categories">View all</button></div><div class="product-row">${collectionProducts.map(p => productCard(p, true)).join('')}</div><div class="section-head"><h2>GIVA Essentials</h2><button data-nav="categories">View all</button></div><div class="product-row">${collectionProducts.slice(1).map(p => productCard(p, true)).join('')}</div></div></main>${bottomNav('home')}`
 }
 
 function categories() {
@@ -319,6 +322,8 @@ app.addEventListener('click', event => {
   if (target.closest('#demo-login')) { void submitLogin('9560489607', 'Reference@123'); return }
   if (target.closest('#open-search')) { navigate('categories'); return }
   if (target.closest('#close-menu') || target.closest('#close-menu-button')) { state.menuOpen = false; render(); return }
+  const collection = target.closest('[data-collection]') as HTMLElement | null
+  if (collection) { state.activeCollection = collection.dataset.collection || 'Silver'; render(); return }
   if (target.closest('#open-location')) { state.locationOpen = true; render(); return }
   if (target.closest('#location-precise')) {
     state.locationGranted = true; state.locationOpen = false

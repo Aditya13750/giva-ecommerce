@@ -29,6 +29,7 @@ Create a Render Static Site from this repository with:
 - Environment Variable: `VITE_API_URL=https://giva-ecommerce.onrender.com`
 
 Add the SPA rewrite `/*` to `/index.html` in the Static Site rewrite settings so app screens load on refresh.
+Gold, Silver and Demifine are collection tabs in the root mobile-style app; their card/product data is built from the current `src/main.ts` catalog.
 
 ## Backend
 
