@@ -6,6 +6,7 @@ import androidx.activity.compose.setContent
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -51,7 +52,7 @@ fun GivaApp() {
                 NavigationBarItem(selected = selectedTab == i, onClick = {
                     selectedTab = i
                     when (i) { 0 -> nav.navigate("home") { popUpTo("home") }; 1 -> nav.navigate("gifts"); 2 -> nav.navigate("offers"); 3 -> nav.navigate("stores"); 4 -> nav.navigate("profile") }
-                }, icon = { Icon(item.second, null) }, label = { Text(item.first) }, colors = NavigationBarItemDefaults.colors(selectedIconColor = Color(0xFFB13B68), selectedTextColor = Color(0xFFB13B68), indicatorColor = Color(0xFFF7E8EE)) })
+                }, icon = { Icon(item.second, null) }, label = { Text(item.first) }, colors = NavigationBarItemDefaults.colors(selectedIconColor = Color(0xFFB13B68), selectedTextColor = Color(0xFFB13B68), indicatorColor = Color(0xFFF7E8EE)))
             }
         }
     }) { padding ->
@@ -85,9 +86,9 @@ fun HomeScreen(nav: androidx.navigation.NavHostController) {
         OutlinedTextField("", onValueChange = {}, Modifier.fillMaxWidth().padding(horizontal = 16.dp), placeholder = { Text("Search Rings, Pendants, Earrings") }, leadingIcon = { Icon(Icons.Default.Search, null) }, shape = RoundedCornerShape(28.dp), singleLine = true)
         Spacer(Modifier.height(18.dp))
         val categories = listOf("Pendants" to Icons.Default.GeneratingTokens, "Rings" to Icons.Default.RadioButtonChecked, "Earrings" to Icons.Default.AutoAwesome, "Bracelets" to Icons.Default.Circle, "Necklaces" to Icons.Default.WaterDrop, "Mangalsutra" to Icons.Default.Favorite, "Men" to Icons.Default.Person, "Gifts" to Icons.Default.CardGiftcard)
-        LazyRow(Modifier.padding(start = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) { items(categories.size) { i -> Column(Modifier.width(82.dp), horizontalAlignment = Alignment.CenterHorizontally) { Surface(78.dp, RoundedCornerShape(22.dp), color = Color(0xFF8A183D), shadowElevation = 2.dp) { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Icon(categories[i].second, null, tint = Color.White, modifier = Modifier.size(34.dp)) } }; Spacer(Modifier.height(7.dp)); Text(categories[i].first, fontSize = 12.sp, maxLines = 1) } } }
+        LazyRow(Modifier.padding(start = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) { items(categories.size) { i -> Column(Modifier.width(82.dp), horizontalAlignment = Alignment.CenterHorizontally) { Surface(modifier = Modifier.size(78.dp), shape = RoundedCornerShape(22.dp), color = Color(0xFF8A183D), shadowElevation = 2.dp) { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Icon(categories[i].second, null, tint = Color.White, modifier = Modifier.size(34.dp)) } }; Spacer(Modifier.height(7.dp)); Text(categories[i].first, fontSize = 12.sp, maxLines = 1) } } }
         Spacer(Modifier.height(20.dp))
-        Box(Modifier.fillMaxWidth().height(190.dp).padding(horizontal = 16.dp).clip(RoundedCornerShape(18.dp)).background(Color(0xFF3D0B22)).clickable { nav.navigate("product") }) { Row(Modifier.fillMaxSize().padding(24.dp), verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { Text("LOVE FOR SILVER", color = Color.White, fontWeight = FontWeight.SemiBold); Text("UPTO", color = Color.White, fontSize = 18.sp); Text("50% OFF", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 38.sp) } Image(painterResource(R.drawable.product_ring), null, Modifier.weight(.7f).fillMaxHeight(), contentScale = ContentScale.Crop) } }
+        Box(Modifier.fillMaxWidth().height(190.dp).padding(horizontal = 16.dp).clip(RoundedCornerShape(18.dp)).background(Color(0xFF3D0B22)).clickable { nav.navigate("product") }) { Row(Modifier.fillMaxSize().padding(24.dp), verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { Text("LOVE FOR SILVER", color = Color.White, fontWeight = FontWeight.SemiBold); Text("UPTO", color = Color.White, fontSize = 18.sp); Text("50% OFF", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 38.sp) }; Image(painterResource(R.drawable.product_ring), null, Modifier.weight(0.7f).fillMaxHeight(), contentScale = ContentScale.Crop) } }
         Spacer(Modifier.height(22.dp)); SectionTitle("Best Sellers")
         LazyRow(Modifier.padding(start = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) { items(6) { ProductCard(nav, it) } }
         Spacer(Modifier.height(20.dp)); SectionTitle("GIVA Essentials")
@@ -211,7 +212,7 @@ fun TrackingScreen(nav: androidx.navigation.NavHostController) {
                 Row(Modifier.height(IntrinsicSize.Min)) {
                     Column(Modifier.width(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         val dotColor = when (event.status) { TrackingStatus.ATTEMPTED -> Color(0xFFFF9800); TrackingStatus.CANCELLED -> Color(0xFFE53935); TrackingStatus.COMPLETED -> Color(0xFF34A853) }
-                        Surface(16.dp, CircleShape, color = dotColor) {}
+                        Surface(modifier = Modifier.size(16.dp), shape = CircleShape, color = dotColor) {}
                         if (index != DemoData.trackingEvents.lastIndex) Box(Modifier.width(3.dp).fillMaxHeight().background(dotColor.copy(alpha = .35f)))
                     }
                     Column(Modifier.weight(1f).padding(start = 12.dp, bottom = 24.dp)) {
