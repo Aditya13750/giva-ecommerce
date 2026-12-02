@@ -19,6 +19,17 @@ npm run build
 
 Open `http://127.0.0.1:5173/` during development.
 
+### Render frontend deployment
+
+Create a Render Static Site from this repository with:
+
+- Root Directory: repository root
+- Build Command: `npm install && npm run build`
+- Publish Directory: `dist`
+- Environment Variable: `VITE_API_URL=https://giva-ecommerce.onrender.com`
+
+Add the SPA rewrite `/*` to `/index.html` in the Static Site rewrite settings so app screens load on refresh.
+
 ## Backend
 
 ```bash
@@ -48,6 +59,8 @@ npx cap sync android
 cd android
 gradlew.bat assembleDebug
 ```
+
+`android:sync` now builds the root mobile app in `src/` and copies its `dist/` output into the Capacitor WebView. Production uses `VITE_API_URL` when configured; otherwise it connects to `https://giva-ecommerce.onrender.com/api`. Local Vite development proxies `/api` to `http://localhost:4000`.
 
 Output:
 

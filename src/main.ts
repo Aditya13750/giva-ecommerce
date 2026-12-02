@@ -1,7 +1,18 @@
 import './style.css'
-import productImage from './assets/product.jpeg'
+import productImage from './assets/giva-925-ring.jpg'
 
 const app = document.querySelector<HTMLDivElement>('#app')!
+type DemoUser = { id: string; name: string; phone: string; email?: string }
+type DemoOrderItem = { id: string; name: string; description?: string; image_url?: string; quantity: number; selling_price: number | string; original_price?: number | string }
+type DemoOrder = { id: string; order_number: string; order_date: string; status: string; subtotal: number | string; discount: number | string; delivery_charge: number | string; final_amount: number | string; payment_status?: string; payment_method?: string; recipient_name?: string; recipient_phone?: string; shipping_address?: string; items: DemoOrderItem[] }
+type DemoOrderDetails = { order: DemoOrder; items: DemoOrderItem[]; events: { id: string; event_name: string; description: string; event_date: string; event_time?: string; status: string }[] }
+
+const configuredApiUrl = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '')
+const apiBase = configuredApiUrl
+  ? (configuredApiUrl.endsWith('/api') ? configuredApiUrl : `${configuredApiUrl}/api`)
+  : import.meta.env.PROD ? 'https://giva-ecommerce.onrender.com/api' : '/api'
+
+const savedUser = localStorage.getItem('giva_user')
 
 const state = {
   screen: 'home',
@@ -21,6 +32,15 @@ const state = {
   selectedProductId: 1,
   paymentMethod: '',
   demoOrderPlaced: false,
+  user: savedUser ? JSON.parse(savedUser) as DemoUser : null,
+  accessToken: localStorage.getItem('giva_access') || '',
+  orders: [] as DemoOrder[],
+  ordersLoading: false,
+  ordersError: '',
+  selectedOrderId: '',
+  selectedOrder: null as DemoOrderDetails | null,
+  orderDetailLoading: false,
+  loginMessage: '',
   toast: '',
 }
 
@@ -46,6 +66,50 @@ function toast(message: string) {
   setTimeout(() => { state.toast = ''; render() }, 1800)
 }
 
+function escapeHtml(value: unknown) {
+  return String(value ?? '').replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]!)
+}
+
+async function apiRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const headers = new Headers(init.headers)
+  if (init.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json')
+  if (state.accessToken) headers.set('Authorization', `Bearer ${state.accessToken}`)
+  const response = await fetch(`${apiBase}${path}`, { ...init, headers })
+  const data = await response.json().catch(() => ({}))
+  if (!response.ok) throw new Error(data.error || `Request failed (${response.status})`)
+  return data as T
+}
+
+async function loadOrders() {
+  if (!state.user || !state.accessToken) return
+  state.ordersLoading = true
+  state.ordersError = ''
+  render()
+  try {
+    state.orders = await apiRequest<DemoOrder[]>('/orders')
+  } catch (error) {
+    state.ordersError = error instanceof Error ? error.message : 'Could not load orders'
+  } finally {
+    state.ordersLoading = false
+    if (state.screen === 'orders') render()
+  }
+}
+
+async function loadOrderDetails(orderId: string) {
+  if (!state.user || !state.accessToken || !orderId) return
+  state.orderDetailLoading = true
+  state.selectedOrder = null
+  render()
+  try {
+    state.selectedOrder = await apiRequest<DemoOrderDetails>(`/orders/${encodeURIComponent(orderId)}`)
+  } catch (error) {
+    state.ordersError = error instanceof Error ? error.message : 'Could not load order details'
+  } finally {
+    state.orderDetailLoading = false
+    if (state.screen === 'order-details' || state.screen === 'tracking') render()
+  }
+}
+
 function navigate(screen: string) {
   state.screen = screen
   state.menuOpen = false
@@ -53,13 +117,15 @@ function navigate(screen: string) {
   state.filtersOpen = false
   window.scrollTo({ top: 0, behavior: 'smooth' })
   render()
+  if (screen === 'orders') void loadOrders()
+  if ((screen === 'order-details' || screen === 'tracking') && state.selectedOrderId) void loadOrderDetails(state.selectedOrderId)
 }
 
 function header(title = '') {
   if (title) {
     return `<header class="appbar"><button class="plain backbtn" data-nav="back">‹</button><h1>${title}</h1><button class="help-btn">Help</button></header>`
   }
-  return `<header class="giva-header"><button class="plain menu" id="open-menu">${icon('menu', 24)}</button><div class="brand">GIVA<span>NOW</span></div><div class="header-actions"><button class="plain" data-nav="wishlist">${icon('heart', 25)}</button><button class="plain cart-head" data-nav="cart">${icon('cart', 23)}${state.cart ? `<b>${state.cart}</b>` : ''}</button></div></header>`
+  return `<header class="giva-header"><button class="plain menu" id="open-menu">${icon('menu', 24)}</button><div class="brand">GIVA<span>NOW</span></div><div class="header-actions"><button class="plain" data-nav="profile" aria-label="Profile">${icon('user', 23)}</button><button class="plain" data-nav="wishlist">${icon('heart', 25)}</button><button class="plain cart-head" data-nav="cart">${icon('cart', 23)}${state.cart ? `<b>${state.cart}</b>` : ''}</button></div></header>`
 }
 
 function bottomNav(active: string) {
@@ -121,7 +187,8 @@ function wishlist() {
 }
 
 function profile() {
-  return `${header('Profile')}<main class="page scroll-page"><div class="profile-head"><div class="avatar">R</div><div><h2>Riya</h2><p>870073364</p></div></div><div class="profile-menu">${[['My Orders','orders'],['My Wishlist','wishlist'],['My Addresses','address'],['My Wallet','wallet'],['Rewards','offers'],['Help & Support','support'],['Settings','settings']].map(([label,screen]) => `<button data-nav="${screen}"><b>${label}</b><span>›</span></button>`).join('')}</div></main>${bottomNav('profile')}`
+  if (!state.user) return `${header('Profile')}<main class="page scroll-page"><div class="content-pad"><div class="empty"><b>♙</b><h2>Sign in to your account</h2><p>Sign in to see your saved orders and account details.</p><button data-nav="login">Login</button></div></div></main>${bottomNav('profile')}`
+  return `${header('Profile')}<main class="page scroll-page"><div class="profile-head"><div class="avatar">${escapeHtml(state.user.name?.[0] || 'R')}</div><div><h2>${escapeHtml(state.user.name)}</h2><p>${escapeHtml(state.user.phone)}</p></div></div><div class="profile-menu"><button data-nav="orders"><b>My Orders</b><span>›</span></button>${[['My Wishlist','wishlist'],['My Addresses','address'],['My Wallet','wallet'],['Rewards','offers'],['Help & Support','support'],['Settings','settings']].map(([label,screen]) => `<button data-nav="${screen}"><b>${label}</b><span>›</span></button>`).join('')}<button id="logout"><b>Logout</b><span>›</span></button></div></main>${bottomNav('profile')}`
 }
 
 function offers() {
@@ -135,17 +202,38 @@ function stores() { return `${header()}<main class="page scroll-page"><div class
 function gifts() { return `${header()}<main class="page scroll-page"><div class="content-pad"><h1 class="page-title">Gifts</h1><div class="gift-grid"><button><span>For Her</span></button><button><span>For Him</span></button></div><h2>Personalised Jewellery</h2><div class="product-row">${products.slice(1,5).map(p => productCard(p, true)).join('')}</div></div></main>${bottomNav('gifts')}` }
 
 function orderHistory() {
-  if (!state.demoOrderPlaced) {
-    return `${header('My Orders')}<main class="page scroll-page"><div class="content-pad"><div class="empty"><b>▣</b><h2>No orders yet</h2><p>Your placed orders will appear here.</p><button data-nav="categories">Explore Jewellery</button></div></div></main>`
-  }
-  return `${header('My Orders')}<main class="page scroll-page"><div class="content-pad"><div class="order-card"><div class="order-status">Return Cancelled</div><div class="order-product"><img src="${productImage}" alt="GIVA ring"/><div><h3>GIVA 925 Sterling Silver Charm Ring</h3><p>Order ID: OD339068515100710100</p><p>5 November 2026</p></div></div><div class="order-prices"><div><small>Product price</small><b>₹1,819</b></div><div><small>Final payable</small><b>₹0</b></div></div><div class="order-actions"><button data-nav="order-details">View Order Details</button><button data-nav="tracking">Track Order</button></div></div></div></main>`
+  if (!state.user) return `${header('My Orders')}<main class="page scroll-page"><div class="content-pad"><div class="empty"><b>▣</b><h2>Sign in to view your orders</h2><button data-nav="login">Login</button></div></div></main>`
+  if (state.ordersLoading) return `${header('My Orders')}<main class="page scroll-page"><div class="content-pad"><div class="empty-small">Loading your orders…</div></div></main>`
+  if (state.ordersError) return `${header('My Orders')}<main class="page scroll-page"><div class="content-pad"><div class="empty"><h2>Orders unavailable</h2><p>${escapeHtml(state.ordersError)}</p><button data-nav="orders">Retry</button></div></div></main>`
+  if (!state.orders.length) return `${header('My Orders')}<main class="page scroll-page"><div class="content-pad"><div class="empty"><b>▣</b><h2>No orders yet</h2><p>Your placed orders will appear here.</p><button data-nav="categories">Explore Jewellery</button></div></div></main>`
+  return `${header('My Orders')}<main class="page scroll-page"><div class="content-pad">${state.orders.map(order => {
+    const item = order.items?.[0]
+    const image = item && /charm finger ring|925 sterling silver/i.test(item.name) ? productImage : item?.image_url?.startsWith('https://') ? item.image_url : ''
+    return `<article class="order-card"><div class="order-status">${escapeHtml(order.status)}</div><div class="order-product">${image ? `<img src="${image}" alt="${escapeHtml(item?.name)}"/>` : ''}<div><h3>${escapeHtml(item?.name || 'GIVA Jewellery')}</h3><p>Order ID: ${escapeHtml(order.order_number)}</p><p>${new Date(order.order_date).toLocaleDateString('en-IN')}</p><p>${escapeHtml(order.recipient_name || '')} ${escapeHtml(order.recipient_phone || '')}</p></div></div><div class="order-prices"><div><small>Subtotal</small><b>₹${Number(order.subtotal || 0).toLocaleString('en-IN')}</b></div><div><small>Final payable</small><b>₹${Number(order.final_amount || 0).toLocaleString('en-IN')}</b></div></div><div class="order-actions"><button data-nav="order-details" data-order-id="${escapeHtml(order.id)}">View Order Details</button><button data-nav="tracking" data-order-id="${escapeHtml(order.id)}">Track Order</button></div></article>`
+  }).join('')}</div></main>`
 }
 
 function orderDetails() {
-  return `${header('Order Details')}<main class="page scroll-page"><div class="content-pad"><div class="order-detail-product"><img src="${productImage}" alt="GIVA ring"/><div><h2>GIVA 925 Sterling Silver Charm Ring</h2><p>Colour: Silver • Adjustable • Rhodium</p></div></div><button class="order-number" id="copy-order"><span>Order #OD339068515100710100</span><b>▢ Copy</b></button><section class="return-card"><div class="collapse-head"><h2>Return Cancelled</h2><span>⌃</span></div><p>Your item has been delivered</p><div class="refund"><b>Refund Request</b><strong>Cancelled</strong></div><div class="policy">ⓘ <span>Return policy ended on Nov 14</span></div><button data-nav="tracking">See all updates</button></section><section class="promise"><h2>Return window</h2><div>⟳ &nbsp; <b>Ended on November 14</b></div></section><section class="recent"><h2>Recent Issues</h2><div><span>You had a Query with us</span><b>Resolved • Nov 09</b></div></section><section class="price-box"><h2>Price Details</h2><div><span>Product price</span><b>₹1,819</b></div><div class="green"><span>Diwali discount (simulated)</span><b>-₹1,819</b></div><div><span>Delivery</span><b>₹0</b></div><div class="total"><span>Final payable</span><b>₹0</b></div><small>No payment required. Payment method: N/A.</small></section></div></main>`
+  if (!state.user) return `${header('Order Details')}<main class="page scroll-page"><div class="content-pad"><div class="empty"><h2>Sign in to view this order</h2><button data-nav="login">Login</button></div></div></main>`
+  if (state.orderDetailLoading) return `${header('Order Details')}<main class="page scroll-page"><div class="content-pad"><div class="empty-small">Loading order details…</div></div></main>`
+  const details = state.selectedOrder
+  if (!details) return `${header('Order Details')}<main class="page scroll-page"><div class="content-pad"><div class="empty"><h2>Order unavailable</h2><p>${escapeHtml(state.ordersError || 'Select an order from your history.')}</p><button data-nav="orders">Back to orders</button></div></div></main>`
+  const { order, items } = details
+  const item = items[0]
+  const recipientName = order.recipient_name || state.user.name
+  const recipientPhone = order.recipient_phone || state.user.phone
+  return `${header('Order Details')}<main class="page scroll-page"><div class="content-pad"><div class="order-detail-product">${item ? `<img src="${/charm finger ring|925 sterling silver/i.test(item.name) ? productImage : escapeHtml(item.image_url || '')}" alt="${escapeHtml(item.name)}"/>` : ''}<div><h2>${escapeHtml(item?.name || 'GIVA Jewellery')}</h2><p>Colour: Silver • Adjustable • Rhodium</p><p>Recipient: ${escapeHtml(recipientName)} • ${escapeHtml(recipientPhone)}</p></div></div><button class="order-number" id="copy-order"><span>Order #${escapeHtml(order.order_number)}</span><b>▢ Copy</b></button><section class="return-card"><div class="collapse-head"><h2>${escapeHtml(order.status)}</h2><span>⌃</span></div><p>Your item has been delivered</p><div class="refund"><b>Refund Request</b><strong>Cancelled</strong></div><div class="policy">ⓘ <span>Return policy ended on Nov 14</span></div><button data-nav="tracking" data-order-id="${escapeHtml(order.id)}">See all updates</button></section><section class="promise"><h2>Return window</h2><div>⟳ &nbsp; <b>Ended on November 14</b></div></section><section class="recent"><h2>Recent Issues</h2><div><span>You had a Query with us</span><b>Resolved • Nov 09</b></div></section><section class="price-box"><h2>Price Details</h2><div><span>Original product price</span><b>₹${Number(item?.original_price || 0).toLocaleString('en-IN')}</b></div><div><span>Product price</span><b>₹${Number(order.subtotal || 0).toLocaleString('en-IN')}</b></div><div class="green"><span>Discount</span><b>-₹${Number(order.discount || 0).toLocaleString('en-IN')}</b></div><div><span>Delivery</span><b>₹${Number(order.delivery_charge || 0).toLocaleString('en-IN')}</b></div><div class="total"><span>Final payable</span><b>₹${Number(order.final_amount || 0).toLocaleString('en-IN')}</b></div><small>${escapeHtml(order.payment_status || order.payment_method || 'No payment required')}</small></section><button class="plain order-number" data-nav="orders">Back to My Orders</button></div></main>`
 }
 
 function tracking() {
+  if (!state.user) return `${header('Track Order')}<main class="page scroll-page"><div class="content-pad"><div class="empty"><h2>Sign in to track this order</h2><button data-nav="login">Login</button></div></div></main>`
+  if (state.orderDetailLoading) return `${header('Track Order')}<main class="page scroll-page"><div class="empty-small">Loading tracking updates…</div></main>`
+  if (state.selectedOrder?.events.length) {
+    const order = state.selectedOrder.order
+    const sequence = ['Order Confirmed', 'Seller Processed', 'Picked Up', 'Shipped', 'Hub Received', 'Delivery Attempted', 'Out For Delivery', 'Delivered', 'Return Cancelled']
+    const orderedEvents = [...state.selectedOrder.events].sort((first, second) => sequence.indexOf(first.event_name) - sequence.indexOf(second.event_name))
+    return `${header('Track Order')}<main class="page scroll-page"><div class="tracking-head"><span>Order: ${escapeHtml(order.order_number)}</span><b>${escapeHtml(order.status)}</b></div><div class="timeline">${orderedEvents.map(event => `<div class="timeline-row"><div class="timeline-line"><i class="${escapeHtml(event.status || 'completed')}"></i></div><article><div class="event-title"><h2>${escapeHtml(event.event_name)}</h2><time>${escapeHtml(event.event_date)}</time></div><p>${escapeHtml(event.description)}</p>${event.event_time ? `<time class="event-time">${escapeHtml(event.event_time)}</time>` : ''}</article></div>`).join('')}</div></main>`
+  }
   const events = [
     ['Order Confirmed','Thu, 5 Nov ’26','3:34 AM','Your Order has been placed.','Seller has processed your order. 4:21 PM|Your item has been picked up by delivery partner. 4:21 PM','green'],
     ['Shipped','Thu, 5 Nov ’26','4:38 PM','Your item has been shipped.','Ekart Logistics - FMPP4444789931|Your item has been received in the hub nearest to you.','green'],
@@ -158,7 +246,43 @@ function tracking() {
 }
 
 function login() {
-  return `<main class="auth"><div class="auth-logo">GIVA<span>NOW</span></div><section><h1>Welcome to GIVA</h1><p>Login or create an account</p><label>Phone number</label><div class="phone-input"><span>+91</span><input inputmode="tel" placeholder="Enter 10-digit number"/></div><button class="auth-btn" data-nav="otp">Continue</button><div class="or"><i></i><span>or</span><i></i></div><button class="email-btn" data-nav="otp">Continue with Email</button></section></main>`
+  return `<main class="auth"><div class="auth-logo">GIVA<span>NOW</span></div><section><h1>Welcome to GIVA</h1><p>Login with your phone and password</p><form id="login-form"><label for="login-phone">Phone number</label><div class="phone-input"><span>+91</span><input id="login-phone" name="phone" inputmode="numeric" maxlength="10" placeholder="Enter 10-digit number" required/></div><label for="login-password">Password</label><input id="login-password" class="login-password" name="password" type="password" placeholder="Password" required/><button class="auth-btn" type="submit">Login</button></form><button class="email-btn demo-login" id="demo-login" type="button">Use demo login</button><p class="auth-message" role="status">${escapeHtml(state.loginMessage)}</p></section></main>`
+}
+
+async function submitLogin(phone: string, password: string) {
+  if (!/^\d{10}$/.test(phone)) { state.loginMessage = 'Enter a valid 10-digit phone number'; render(); return }
+  state.loginMessage = 'Signing in…'
+  render()
+  try {
+    const result = await apiRequest<{ accessToken: string; refreshToken: string; user: DemoUser }>('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ phone, password })
+    })
+    state.user = result.user
+    state.accessToken = result.accessToken
+    localStorage.setItem('giva_user', JSON.stringify(result.user))
+    localStorage.setItem('giva_access', result.accessToken)
+    localStorage.setItem('giva_refresh', result.refreshToken)
+    state.loginMessage = ''
+    navigate('orders')
+  } catch (error) {
+    state.loginMessage = error instanceof Error ? error.message : 'Login unavailable'
+    render()
+  }
+}
+
+function logout() {
+  localStorage.removeItem('giva_user')
+  localStorage.removeItem('giva_access')
+  localStorage.removeItem('giva_refresh')
+  localStorage.removeItem('giva_orders')
+  state.user = null
+  state.accessToken = ''
+  state.orders = []
+  state.selectedOrder = null
+  state.selectedOrderId = ''
+  state.demoOrderPlaced = false
+  navigate('home')
 }
 
 function otp() { return `${header('Verify OTP')}<main class="auth"><section><h1>Enter OTP</h1><p>We sent a 6-digit code</p><div class="otp-input"><input maxlength="1"><input maxlength="1"><input maxlength="1"><input maxlength="1"><input maxlength="1"><input maxlength="1"></div><button class="auth-btn" data-nav="home">Verify & Continue</button></section></main>` }
@@ -178,11 +302,13 @@ function render() {
     home, categories, product, cart, checkout, wishlist, profile, offers, wallet, stores, gifts, orders: orderHistory,
     'order-details': orderDetails, tracking, login, otp, payment,
   }
-  app.innerHTML = `<div class="app-shell">${views[state.screen] ? views[state.screen]() : simple(state.screen)}</div>${state.menuOpen ? `<div class="drawer-backdrop" id="close-menu"><aside class="side-menu"><div class="drawer-head"><div class="brand">GIVA<span>NOW</span></div><button id="close-menu-button">×</button></div><button data-nav="profile">My Profile</button><button data-nav="orders">My Orders</button><button data-nav="wishlist">Wishlist</button><button data-nav="categories">Jewellery Categories</button><button data-nav="offers">Offers & Rewards</button><button data-nav="stores">Find Stores</button></aside></div>` : ''}${state.locationOpen ? `<div class="drawer-backdrop location-backdrop"><section class="location-modal"><h2>Allow GIVA to access this device’s location?</h2><div class="location-options"><button id="location-precise"><b>Precise</b></button><button id="location-approximate"><b>Approximate</b></button></div><button id="location-deny" class="location-deny">Don’t allow</button></section></div>` : ''}${state.toast ? `<div class="toast">${state.toast}</div>` : ''}`
+  app.innerHTML = `<div class="app-shell">${views[state.screen] ? views[state.screen]() : simple(state.screen)}</div>${state.menuOpen ? `<div class="drawer-backdrop" id="close-menu"><aside class="side-menu"><div class="drawer-head"><div class="brand">GIVA<span>NOW</span></div><button id="close-menu-button">×</button></div>${state.user ? '<button data-nav="profile">My Profile</button><button data-nav="orders">My Orders</button><button id="logout">Logout</button>' : '<button data-nav="login">Login</button><button data-nav="orders">My Orders</button>'}<button data-nav="wishlist">Wishlist</button><button data-nav="categories">Jewellery Categories</button><button data-nav="offers">Offers & Rewards</button><button data-nav="stores">Find Stores</button></aside></div>` : ''}${state.locationOpen ? `<div class="drawer-backdrop location-backdrop"><section class="location-modal"><h2>Allow GIVA to access this device’s location?</h2><div class="location-options"><button id="location-precise"><b>Precise</b></button><button id="location-approximate"><b>Approximate</b></button></div><button id="location-deny" class="location-deny">Don’t allow</button></section></div>` : ''}${state.toast ? `<div class="toast">${state.toast}</div>` : ''}`
 }
 
 app.addEventListener('click', event => {
   const target = event.target as HTMLElement
+  const orderControl = target.closest('[data-order-id]') as HTMLElement | null
+  if (orderControl) state.selectedOrderId = orderControl.dataset.orderId || ''
   const nav = target.closest('[data-nav]') as HTMLElement | null
   if (nav) {
     const destination = nav.dataset.nav!
@@ -191,6 +317,8 @@ app.addEventListener('click', event => {
   }
 
   if (target.closest('#open-menu')) { state.menuOpen = true; render(); return }
+  if (target.closest('#logout')) { logout(); return }
+  if (target.closest('#demo-login')) { void submitLogin('9560489607', 'Reference@123'); return }
   if (target.closest('#open-search')) { navigate('categories'); return }
   if (target.closest('#close-menu') || target.closest('#close-menu-button')) { state.menuOpen = false; render(); return }
   if (target.closest('#open-location')) { state.locationOpen = true; render(); return }
@@ -237,6 +365,14 @@ app.addEventListener('click', event => {
     state.cart = 0
     navigate('order-confirmed')
   }
+})
+
+app.addEventListener('submit', event => {
+  const form = event.target as HTMLFormElement
+  if (form.id !== 'login-form') return
+  event.preventDefault()
+  const values = new FormData(form)
+  void submitLogin(String(values.get('phone') || '').replace(/\D/g, ''), String(values.get('password') || ''))
 })
 
 app.addEventListener('input', event => {
