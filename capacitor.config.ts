@@ -1,9 +1,13 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.giva.orderdetails',
+  appId: 'com.giva.portfolio',
   appName: 'GIVA',
-  webDir: 'dist'
+  webDir: 'giva-ecommerce/frontend/dist',
+  server: {
+    androidScheme: 'https',
+    cleartext: false
+  }
 };
 
 export default config;

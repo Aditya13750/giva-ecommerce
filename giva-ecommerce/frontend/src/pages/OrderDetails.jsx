@@ -19,6 +19,7 @@ export default function OrderDetails() {
     <section className="order-details-page">
       <h1>{tracking ? 'Track Order' : 'Order Details'}</h1>
       <div className="reference-order-summary">
+        <div className="order-detail-thumb"><img src="/assets/ring-thumb.jpg" alt="GIVA 925 Sterling Silver Charm Finger Ring" /></div>
         <h2>GIVA 925 Sterling Silver Charm Finger Ring</h2>
         <p>925 Sterling Silver Charm fingerRing, Adjustable Rings For Women & Girls Sterling Silver Cubic Zirconia Rhodium Plated Ring.</p>
         <p>Order ID: OD339068515100710100 • Quantity: 1</p>

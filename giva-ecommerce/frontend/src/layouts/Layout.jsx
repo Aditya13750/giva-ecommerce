@@ -1,7 +1,30 @@
-import { Outlet, Link } from 'react-router-dom'
+import { Outlet, Link, useNavigate } from 'react-router-dom'
+import { useState } from 'react'
 import { useShop } from '../context/ShopContext.jsx'
 
 export default function Layout() {
   const { cartCount, user } = useShop()
-  return <><header className="topbar"><div className="nav-wrap"><button className="hamburger">☰</button><Link className="logo" to="/">GIVA<span>NOW</span></Link><form className="search"><input placeholder="Search jewellery" /><button>⌕</button></form><nav className="account-nav"><Link to={user ? '/profile' : '/login'}>{user ? 'Profile' : 'Login'}</Link><Link to="/wishlist">♡</Link><Link to="/cart">🛒{cartCount ? <b>{cartCount}</b> : null}</Link></nav></div><div className="categories"><Link to="/products">All Jewellery</Link><Link to="/products?category=Silver Jewellery">Silver Jewellery</Link><Link to="/products?category=Gold Jewellery">Gold Jewellery</Link><Link to="/products?category=Rings">Rings</Link><Link to="/products?category=Earrings">Earrings</Link><Link to="/products?category=Pendants">Pendants</Link><Link to="/products?category=Bracelets">Bracelets</Link><Link to="/products?category=Gifts">Gifts</Link></div></header><main><Outlet /></main><footer><div><b>GIVA-inspired portfolio demo</b><p>Independent jewellery e-commerce application. Not affiliated with or endorsed by GIVA.</p></div><div><b>Customer Care</b><p>Help • Returns • Contact</p></div></footer></>
+  const [query, setQuery] = useState('')
+  const [menuOpen, setMenuOpen] = useState(false)
+  const navigate = useNavigate()
+  const submitSearch = event => {
+    event.preventDefault()
+    navigate(`/products${query.trim() ? `?search=${encodeURIComponent(query.trim())}` : ''}`)
+  }
+  return <>
+    <div className="promo-bar"><span>Extra 10% off on your first order — use GIVA10</span></div>
+    <header className="topbar">
+      <div className="nav-wrap">
+        <button className={`hamburger ${menuOpen ? 'active' : ''}`} type="button" aria-label="Toggle menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(open => !open)}><span/><span/><span/></button>
+        <Link className="logo" to="/" aria-label="GIVA home">GIVA<span>GOLD</span></Link>
+        <form className="search" onSubmit={submitSearch}><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search for Rings, Earrings, Gifts..." /><button aria-label="Search">⌕</button></form>
+        <nav className="account-nav"><Link to={user ? '/profile' : '/login'}>{user ? 'Profile' : 'Login'}</Link><Link to="/wishlist" aria-label="Wishlist">♡</Link><Link to="/cart" aria-label="Cart">Bag <span className="bag-icon">◯</span>{cartCount ? <b>{cartCount}</b> : null}</Link></nav>
+      </div>
+      <div className={`categories ${menuOpen ? 'menu-open' : ''}`}>
+        <Link to="/products" onClick={() => setMenuOpen(false)}>All Jewellery</Link><Link to="/products?category=Rings" onClick={() => setMenuOpen(false)}>Rings</Link><Link to="/products?category=Earrings" onClick={() => setMenuOpen(false)}>Earrings</Link><Link to="/products?category=Necklaces" onClick={() => setMenuOpen(false)}>Necklaces</Link><Link to="/products?category=Bracelets" onClick={() => setMenuOpen(false)}>Bracelets</Link><Link to="/products?category=Pendants" onClick={() => setMenuOpen(false)}>Pendants</Link><Link to="/products?category=Anklets" onClick={() => setMenuOpen(false)}>Anklets</Link><Link to="/products?category=Men's Jewellery" onClick={() => setMenuOpen(false)}>For Him</Link><Link to="/products?category=Kids Jewellery" onClick={() => setMenuOpen(false)}>For Kids</Link><Link to="/products?category=Gifts" onClick={() => setMenuOpen(false)}>Gifts</Link>
+      </div>
+    </header>
+    <main><Outlet /></main>
+    <footer><div><b>GIVA Jewellery</b><p>Independent jewellery e-commerce portfolio demo.</p></div><div><b>Customer Care</b><p>Help • Returns • Contact</p></div></footer>
+  </>
 }

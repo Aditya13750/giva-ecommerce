@@ -1,8 +1,8 @@
 import axios from 'axios'
 
-const configuredUrl = (import.meta.env.VITE_API_URL || 'http://127.0.0.1:4000').replace(/\/$/, '')
+const configuredUrl = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '')
 const api = axios.create({
-  baseURL: configuredUrl.endsWith('/api') ? configuredUrl : `${configuredUrl}/api`,
+  baseURL: configuredUrl ? (configuredUrl.endsWith('/api') ? configuredUrl : `${configuredUrl}/api`) : '/api',
   timeout: 60000,
 })
 

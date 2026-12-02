@@ -1,12 +1,17 @@
 {
   "name": "giva",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "web:build": "npm --prefix giva-ecommerce/frontend run build",
+    "android:sync": "npm run web:build && npx cap sync android",
+    "android:build": "npm run android:sync && cd android && gradlew.bat assembleDebug",
+    "backend:migrate": "npm --prefix giva-ecommerce/backend run migrate",
+    "backend:seed": "npm --prefix giva-ecommerce/backend run seed"
   },
   "devDependencies": {
     "typescript": "~7.0.2",

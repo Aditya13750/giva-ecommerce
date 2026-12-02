@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom'
 import { ShopProvider } from './context/ShopContext.jsx'
 import App from './App.jsx'
 import './styles.css'
+import './styles-v2.css'
 
 createRoot(document.getElementById('root')).render(
   <React.StrictMode><BrowserRouter><ShopProvider><App /></ShopProvider></BrowserRouter></React.StrictMode>
