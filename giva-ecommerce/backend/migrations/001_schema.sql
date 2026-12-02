@@ -18,8 +18,16 @@ CREATE TABLE IF NOT EXISTS orders (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(), user_id UUID REFERENCES users(id) ON DELETE CASCADE,
   order_number TEXT UNIQUE NOT NULL, order_date DATE NOT NULL DEFAULT CURRENT_DATE, status TEXT NOT NULL,
   subtotal NUMERIC(12,2), discount NUMERIC(12,2), delivery_charge NUMERIC(12,2), final_amount NUMERIC(12,2),
-  payment_status TEXT, payment_method TEXT, record_type TEXT
+  payment_status TEXT, payment_method TEXT, record_type TEXT,
+  recipient_name TEXT, recipient_phone TEXT, shipping_address TEXT,
+  shipping_city TEXT, shipping_state TEXT, shipping_pincode TEXT
 );
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS recipient_name TEXT;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS recipient_phone TEXT;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS shipping_address TEXT;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS shipping_city TEXT;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS shipping_state TEXT;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS shipping_pincode TEXT;
 CREATE TABLE IF NOT EXISTS order_items (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(), order_id UUID REFERENCES orders(id) ON DELETE CASCADE,
   product_id UUID REFERENCES products(id), quantity INTEGER NOT NULL DEFAULT 1, unit_price NUMERIC(12,2)

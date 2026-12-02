@@ -3,7 +3,7 @@ services:
     name: giva-ecommerce-api
     runtime: node
     rootDir: giva-ecommerce/backend
-    buildCommand: npm install && npm run migrate
+    buildCommand: npm install && npm run migrate && npm run seed:reference
     startCommand: npm start
     envVars:
       - key: NODE_ENV

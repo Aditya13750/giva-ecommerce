@@ -2,7 +2,7 @@
   "name": "giva-ecommerce-api",
   "version": "1.0.0",
   "type": "module",
-  "scripts": { "start": "node server.js", "dev": "node --watch server.js", "build": "npm run migrate && npm run seed", "migrate": "node migrate.js", "seed": "node seed.js" },
+  "scripts": { "start": "node server.js", "dev": "node --watch server.js", "build": "npm run migrate && npm run seed:reference", "migrate": "node migrate.js", "seed": "node seed.js", "seed:reference": "node seed-reference.js" },
   "dependencies": {
     "bcryptjs": "latest", "cors": "latest", "dotenv": "latest", "express": "latest",
     "express-rate-limit": "latest", "jsonwebtoken": "latest", "pg": "latest",

@@ -119,18 +119,58 @@ app.post('/api/orders', authRequired, async (req, res) => {
   const client = await pool.connect()
   try {
     await client.query('BEGIN')
-    const cart = await client.query('SELECT c.quantity,p.* FROM cart_items c JOIN products p ON p.id=c.product_id WHERE c.user_id=$1', [req.user.sub])
-    if (!cart.rows.length) { await client.query('ROLLBACK'); return res.status(400).json({ error: 'Cart is empty' }) }
-    const subtotal = cart.rows.reduce((sum, item) => sum + Number(item.selling_price) * item.quantity, 0)
+    let orderItems
+    if (Array.isArray(req.body.items)) {
+      const requestedItems = req.body.items
+      const validItems = requestedItems.length > 0 && requestedItems.every(item =>
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(item.productId || '') &&
+        Number.isInteger(Number(item.quantity)) && Number(item.quantity) > 0 && Number(item.quantity) <= 99
+      )
+      if (!validItems) {
+        await client.query('ROLLBACK')
+        return res.status(400).json({ error: 'Cart contains an invalid product or quantity' })
+      }
+      const productIds = [...new Set(requestedItems.map(item => item.productId))]
+      const products = await client.query('SELECT * FROM products WHERE id=ANY($1::uuid[])', [productIds])
+      if (products.rows.length !== productIds.length) {
+        await client.query('ROLLBACK')
+        return res.status(400).json({ error: 'One or more products are no longer available' })
+      }
+      const byId = new Map(products.rows.map(product => [product.id, product]))
+      orderItems = requestedItems.map(item => ({ ...byId.get(item.productId), quantity: Number(item.quantity) }))
+    } else {
+      const cart = await client.query('SELECT c.quantity,p.* FROM cart_items c JOIN products p ON p.id=c.product_id WHERE c.user_id=$1', [req.user.sub])
+      orderItems = cart.rows
+    }
+    if (!orderItems.length) { await client.query('ROLLBACK'); return res.status(400).json({ error: 'Cart is empty' }) }
+    const recipientName = String(req.body.recipientName || '').trim()
+    const recipientPhone = String(req.body.recipientPhone || '')
+    if (!recipientName || !/^\d{10}$/.test(recipientPhone)) {
+      await client.query('ROLLBACK')
+      return res.status(400).json({ error: 'Recipient name and a valid 10-digit contact number are required' })
+    }
+    const subtotal = orderItems.reduce((sum, item) => sum + Number(item.selling_price) * item.quantity, 0)
     const coupon = req.body.couponCode ? await client.query('SELECT * FROM coupons WHERE code=$1 AND active=true AND (expiry_date IS NULL OR expiry_date>=CURRENT_DATE)', [req.body.couponCode]) : null
     const discount = coupon?.rows[0] ? Math.round(subtotal * Number(coupon.rows[0].discount_percentage) / 100) : 0
     const deliveryCharge = subtotal >= 999 ? 0 : 49
     const finalAmount = subtotal - discount + deliveryCharge
     const orderNumber = `GIVA${Date.now()}${crypto.randomInt(100,999)}`
-    const order = await client.query(`INSERT INTO orders(user_id,order_number,status,subtotal,discount,delivery_charge,final_amount,payment_status,payment_method,record_type) VALUES($1,$2,'Confirmed',$3,$4,$5,$6,'Pending',$7,'customer') RETURNING *`, [req.user.sub, orderNumber, subtotal, discount, deliveryCharge, finalAmount, req.body.paymentMethod || 'Razorpay Test'])
-    for (const item of cart.rows) await client.query('INSERT INTO order_items(order_id,product_id,quantity,unit_price) VALUES($1,$2,$3,$4)', [order.rows[0].id, item.id, item.quantity, item.selling_price])
+    const shipping = req.body.shippingAddress || {}
+    const order = await client.query(`
+      INSERT INTO orders (
+        user_id,order_number,status,subtotal,discount,delivery_charge,final_amount,
+        payment_status,payment_method,record_type,recipient_name,recipient_phone,
+        shipping_address,shipping_city,shipping_state,shipping_pincode
+      ) VALUES ($1,$2,'Confirmed',$3,$4,$5,$6,'Pending',$7,'customer',$8,$9,$10,$11,$12,$13)
+      RETURNING *
+    `, [
+      req.user.sub, orderNumber, subtotal, discount, deliveryCharge, finalAmount,
+      req.body.paymentMethod || 'Razorpay Test', recipientName, recipientPhone,
+      shipping.address || null, shipping.city || null, shipping.state || null, shipping.pincode || null
+    ])
+    for (const item of orderItems) await client.query('INSERT INTO order_items(order_id,product_id,quantity,unit_price) VALUES($1,$2,$3,$4)', [order.rows[0].id, item.id, item.quantity, item.selling_price])
     await client.query("INSERT INTO order_tracking_events(order_id,event_name,description,event_date,status) VALUES($1,'Confirmed','Your order has been confirmed.',to_char(now(),'FMDD Month YYYY'),'confirmed')", [order.rows[0].id])
-    await client.query('DELETE FROM cart_items WHERE user_id=$1', [req.user.sub])
+    if (!Array.isArray(req.body.items)) await client.query('DELETE FROM cart_items WHERE user_id=$1', [req.user.sub])
     await client.query('COMMIT')
     res.status(201).json({ order: order.rows[0], razorpayRequired: req.body.paymentMethod === 'Razorpay' })
   } catch (error) { await client.query('ROLLBACK'); res.status(500).json({ error: 'Could not place order', detail: error.message } ) } finally { client.release() }
@@ -138,7 +178,20 @@ app.post('/api/orders', authRequired, async (req, res) => {
 
 app.get('/api/orders', authRequired, async (req, res) => {
   const page = Math.max(1, Number(req.query.page || 1)); const limit = 10; const offset = (page - 1) * limit
-  const result = await pool.query('SELECT * FROM orders WHERE user_id=$1 ORDER BY order_date DESC,id DESC LIMIT $2 OFFSET $3', [req.user.sub, limit, offset])
+  const result = await pool.query(`
+    SELECT o.*,
+      COALESCE(json_agg(json_build_object(
+        'id', p.id, 'name', p.name, 'description', p.description,
+        'image_url', p.image_url, 'quantity', oi.quantity, 'selling_price', oi.unit_price
+      )) FILTER (WHERE oi.id IS NOT NULL), '[]') AS items
+    FROM orders o
+    LEFT JOIN order_items oi ON oi.order_id = o.id
+    LEFT JOIN products p ON p.id = oi.product_id
+    WHERE o.user_id = $1
+    GROUP BY o.id
+    ORDER BY o.order_date DESC, o.id DESC
+    LIMIT $2 OFFSET $3
+  `, [req.user.sub, limit, offset])
   res.json(result.rows)
 })
 
@@ -146,7 +199,7 @@ app.get('/api/orders/:id', authRequired, async (req, res) => {
   const order = await pool.query('SELECT * FROM orders WHERE id=$1 AND user_id=$2', [req.params.id, req.user.sub])
   if (!order.rows[0]) return res.status(404).json({ error: 'Order not found' })
   const [items, events] = await Promise.all([
-    pool.query('SELECT oi.*,p.name,p.image_url,p.category FROM order_items oi JOIN products p ON p.id=oi.product_id WHERE oi.order_id=$1', [order.rows[0].id]),
+    pool.query('SELECT oi.*,p.name,p.description,p.image_url,p.category,oi.unit_price AS selling_price FROM order_items oi JOIN products p ON p.id=oi.product_id WHERE oi.order_id=$1', [order.rows[0].id]),
     pool.query('SELECT * FROM order_tracking_events WHERE order_id=$1 ORDER BY id', [order.rows[0].id])
   ])
   res.json({ order: order.rows[0], items: items.rows, events: events.rows })

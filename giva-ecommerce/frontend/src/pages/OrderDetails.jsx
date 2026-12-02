@@ -1,39 +1,71 @@
-import { useLocation } from 'react-router-dom'
-
-const events = [
-  ['Order Confirmed', 'Thursday, 5 November 2026', '3:34 AM', 'Your order has been placed.', 'confirmed'],
-  ['Seller Processed', 'Thursday, 5 November 2026', '4:21 PM', 'Seller has processed your order.', 'completed'],
-  ['Picked Up', 'Thursday, 5 November 2026', '4:21 PM', 'Your item has been picked up by delivery partner.', 'completed'],
-  ['Shipped', 'Thursday, 5 November 2026', '4:38 PM', 'Ekart Logistics - FMPP4444789931', 'completed'],
-  ['Hub Received', 'Thursday, 5 November 2026', '', 'Your item has been received in the hub nearest to you.', 'completed'],
-  ['Delivery Attempted', 'Friday, 6 November 2026', '7:13 PM', 'Delivery agent was unable to deliver your order. Please check again after some time for further updates.', 'attempted'],
-  ['Out For Delivery', 'Saturday, 7 November 2026', '10:13 AM', 'Your item is out for delivery.', 'completed'],
-  ['Delivered', 'Saturday, 7 November 2026', '5:40 PM', 'Your item has been delivered.', 'completed'],
-  ['Return Cancelled', 'Monday, 9 November 2026', '12:58 PM', 'Cancelled on Nov 09. Refund Request: Cancelled. Return window ended 14 November 2026.', 'cancelled'],
-]
+import { useEffect, useState } from 'react'
+import { Link, useLocation, useParams } from 'react-router-dom'
+import { useShop } from '../context/ShopContext.jsx'
+import api from '../services/api.js'
 
 export default function OrderDetails() {
   const location = useLocation()
   const tracking = new URLSearchParams(location.search).get('track')
-  return (
-    <section className="order-details-page">
+  const { id } = useParams()
+    const { user } = useShop()
+    const [data, setData] = useState(null)
+    const [loading, setLoading] = useState(true)
+    const [error, setError] = useState(false)
+
+    useEffect(() => {
+      let active = true
+      setData(null)
+      setError(false)
+      if (!user) {
+        setLoading(false)
+        return () => { active = false }
+      }
+      setLoading(true)
+      api.get(`/orders/${id}`).then(response => {
+        if (active) setData(response.data)
+      }).catch(() => {
+        if (active) setError(true)
+      }).finally(() => {
+        if (active) setLoading(false)
+      })
+      return () => { active = false }
+    }, [id, user])
+
+    if (!user) return <section className="empty-page"><h1>Sign in to view this order</h1><Link className="primary" to="/login">Login</Link></section>
+    if (loading) return <section className="orders-page"><h1>{tracking ? 'Track Order' : 'Order Details'}</h1><p>Loading order details...</p></section>
+    if (error || !data) return <section className="empty-page"><h1>Order not found</h1><p>This order is unavailable for the signed-in account.</p><Link className="primary" to="/orders">Back to orders</Link></section>
+
+    const { order, items, events } = data
+    const address = [order.shipping_address, order.shipping_city, order.shipping_state, order.shipping_pincode].filter(Boolean).join(', ')
+
+    return <section className="order-details-page">
       <h1>{tracking ? 'Track Order' : 'Order Details'}</h1>
       <div className="reference-order-summary">
-        <div className="order-detail-thumb"><img src="/assets/ring-thumb.jpg" alt="GIVA 925 Sterling Silver Charm Finger Ring" /></div>
-        <h2>GIVA 925 Sterling Silver Charm Finger Ring</h2>
-        <p>925 Sterling Silver Charm fingerRing, Adjustable Rings For Women & Girls Sterling Silver Cubic Zirconia Rhodium Plated Ring.</p>
-        <p>Order ID: OD339068515100710100 • Quantity: 1</p>
-        <p><b>Riya</b> — 8700073364</p>
-        <p>R-5 Block E, Neelam Mata Road, Mayur Vihar</p>
+        {items.map(item => <div className="order-detail-product" key={item.id}>
+          <div className="order-detail-thumb"><img src={item.image_url || '/assets/ring-thumb.jpg'} alt={item.name} /></div>
+          <div><h2>{item.name}</h2><p>{item.description}</p><p>Quantity: {item.quantity}</p></div>
+        </div>)}
+        <p>Order ID: {order.order_number}</p>
+        <p>Placed: {new Date(order.order_date).toLocaleDateString('en-IN')}</p>
+        <p><b>Recipient:</b> {order.recipient_name || user.name}</p>
+        <p><b>Contact:</b> {order.recipient_phone || user.phone}</p>
+        {address && <p><b>Delivery address:</b> {address}</p>}
+        <p><b>Status:</b> {order.status}</p>
       </div>
-      <div className="timeline">{events.map(([title, date, time, description, status]) => (
-        <article className="timeline-event" key={title}><i className={status}/><div>
-          <div className="event-head"><h2>{title}</h2><span>{date}</span></div>
-          <p>{description}</p>
-          {time && <time>{time}</time>}
-        </div></article>
-      ))}</div>
-      <aside className="summary reference-price"><h2>Price Details</h2><div><span>Product price</span><b>₹1,819</b></div><div><span>Original price</span><b>₹5,499</b></div><div className="green"><span>Diwali discount (100%)</span><b>-₹1,819</b></div><div><span>Delivery</span><b>₹0</b></div><div className="total"><span>Final payable</span><b>₹0</b></div><p>Simulated 100% Diwali promotion — no payment required.</p></aside>
+      <div className="timeline">{events.map(event => <article className="timeline-event" key={event.id}>
+        <i className={event.status || 'completed'}/><div>
+          <div className="event-head"><h2>{event.event_name}</h2><span>{event.event_date}</span></div>
+          <p>{event.description}</p>
+          {event.event_time && <time>{event.event_time}</time>}
+        </div>
+      </article>)}</div>
+      <aside className="summary reference-price">
+        <h2>Price Details</h2>
+        <div><span>Subtotal</span><b>₹{Number(order.subtotal || 0).toLocaleString('en-IN')}</b></div>
+        <div><span>Discount</span><b>-₹{Number(order.discount || 0).toLocaleString('en-IN')}</b></div>
+        <div><span>Delivery</span><b>₹{Number(order.delivery_charge || 0).toLocaleString('en-IN')}</b></div>
+        <div className="total"><span>Final payable</span><b>₹{Number(order.final_amount || 0).toLocaleString('en-IN')}</b></div>
+        <p>Payment: {order.payment_status || order.payment_method}</p>
+      </aside>
     </section>
-  )
 }

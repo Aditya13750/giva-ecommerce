@@ -39,11 +39,12 @@ cd giva-ecommerce/backend
 npm install
 copy .env.example .env
 npm run migrate
-npm run seed
+npm run seed:reference
 npm start
 ```
 
 Set `DATABASE_URL` and `DATABASE_SSL=true` for Neon PostgreSQL.
+Render runs the migration and safe reference seed during deployment. The reference account is `9560489607` with password `Reference@123`; its sample order is stored in PostgreSQL and is visible only after login.
 
 ## Neon setup
 
