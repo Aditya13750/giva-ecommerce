@@ -29,6 +29,7 @@ const state = {
   locationOpen: false,
   locationGranted: false,
   locationText: 'Gurugram 122001',
+  locationCoordinates: { latitude: 28.4595, longitude: 77.0266 },
   selectedProductId: 1,
   activeCollection: 'Silver',
   paymentMethod: '',
@@ -198,7 +199,14 @@ function offers() {
 
 function wallet() { return `${header('GIVA Wallet')}<main class="page scroll-page"><div class="content-pad"><div class="wallet-hero"><small>Wallet balance</small><h1>₹0</h1><p>Cashback history</p></div><h2>Transactions</h2><div class="empty-small">No wallet transactions</div></div></main>` }
 
-function stores() { return `${header()}<main class="page scroll-page"><div class="content-pad"><h1 class="page-title">Store Locator</h1><div class="map"><div class="map-pin">⌖</div></div><h2>Nearby GIVA Stores</h2><div class="store-card"><b>GIVA Store</b><p>Store listings require genuine local store data.</p></div></div></main>${bottomNav('stores')}` }
+function stores() {
+  const { latitude, longitude } = state.locationCoordinates
+  const span = 0.035
+  const bounds = `${longitude-span},${latitude-span},${longitude+span},${latitude+span}`
+  const mapUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${bounds}&layer=mapnik&marker=${latitude},${longitude}`
+  const searchUrl = `https://www.openstreetmap.org/search?query=${encodeURIComponent(`GIVA store near ${state.locationText}`)}`
+  return `${header()}<main class="page scroll-page"><div class="store-locator-page"><div class="store-locator-heading"><div><p class="store-eyebrow">GIVA STORES</p><h1 class="page-title">Store Locator</h1></div><button class="store-location-button" id="use-store-location">${icon('pin',18)}<span>Use my location</span></button></div><section class="store-map-section"><div class="store-map-heading"><div><b>Map area</b><span>${escapeHtml(state.locationText)}</span></div><a href="${searchUrl}" target="_blank" rel="noreferrer">Open map ↗</a></div><iframe class="store-map-frame" title="Map around ${escapeHtml(state.locationText)}" src="${mapUrl}" loading="lazy" referrerpolicy="no-referrer" allowfullscreen></iframe><p class="map-attribution">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> contributors</p></section><section class="store-results"><div class="store-results-heading"><div><p class="store-eyebrow">NEAR YOU</p><h2>Nearby GIVA Stores</h2></div><a href="${searchUrl}" target="_blank" rel="noreferrer">Search map ↗</a></div><div class="stores-empty"><span>${icon('stores',24)}</span><div><h3>Store listings aren’t available here yet</h3><p>Use the map search to check for GIVA locations near ${escapeHtml(state.locationText)}.</p></div></div></section></div></main>${bottomNav('stores')}`
+}
 
 function gifts() { return `${header()}<main class="page scroll-page"><div class="content-pad"><h1 class="page-title">Gifts</h1><div class="gift-grid"><button><span>For Her</span></button><button><span>For Him</span></button></div><h2>Personalised Jewellery</h2><div class="product-row">${products.slice(1,5).map(p => productCard(p, true)).join('')}</div></div></main>${bottomNav('gifts')}` }
 
@@ -327,12 +335,13 @@ app.addEventListener('click', event => {
   if (target.closest('#open-location')) { state.locationOpen = true; render(); return }
   if (target.closest('#location-precise')) {
     state.locationGranted = true; state.locationOpen = false
-    if (navigator.geolocation) navigator.geolocation.getCurrentPosition(() => { state.locationText = 'Gurugram 122001'; toast('Precise location enabled') }, () => { state.locationText = 'Gurugram 122001'; toast('Using saved location') })
+    if (navigator.geolocation) navigator.geolocation.getCurrentPosition(position => { state.locationCoordinates = { latitude: position.coords.latitude, longitude: position.coords.longitude }; state.locationText = 'Your current location'; toast('Precise location enabled'); render() }, () => { state.locationText = 'Gurugram 122001'; toast('Using saved location'); render() })
     else state.locationText = 'Gurugram 122001'
     render(); return
   }
-  if (target.closest('#location-approximate')) { state.locationGranted = true; state.locationOpen = false; state.locationText = 'Gurugram, Haryana'; toast('Approximate location enabled'); render(); return }
+  if (target.closest('#location-approximate')) { state.locationGranted = true; state.locationOpen = false; state.locationText = 'Gurugram, Haryana'; state.locationCoordinates = { latitude: 28.4595, longitude: 77.0266 }; toast('Approximate location enabled'); render(); return }
   if (target.closest('#location-deny')) { state.locationGranted = false; state.locationOpen = false; toast('Location not allowed'); render(); return }
+  if (target.closest('#use-store-location')) { state.locationOpen = true; render(); return }
 
   const wish = target.closest('[data-wish]') as HTMLElement | null
   if (wish) { const id = Number(wish.dataset.wish); state.wishlist.has(id) ? state.wishlist.delete(id) : state.wishlist.add(id); toast(state.wishlist.has(id) ? 'Added to wishlist' : 'Removed from wishlist') }
