@@ -1,0 +1,138 @@
+1<?xml version="1.0" encoding="utf-8"?>
+2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+3    package="com.giva.app"
+4    android:versionCode="1"
+5    android:versionName="1.0" >
+6
+7    <uses-sdk
+8        android:minSdkVersion="26"
+9        android:targetSdkVersion="36" />
+10
+11    <uses-permission android:name="android.permission.INTERNET" />
+11-->C:\Users\ADITYA GIRI\Desktop\giva\android-app\app\src\main\AndroidManifest.xml:3:5-67
+11-->C:\Users\ADITYA GIRI\Desktop\giva\android-app\app\src\main\AndroidManifest.xml:3:22-64
+12
+13    <permission
+13-->[androidx.core:core:1.16.0] C:\Users\ADITYA GIRI\.gradle\caches\9.5.0\transforms\d05e32f92fa3f4ae894a61b5ef38cce5\transformed\core-1.16.0\AndroidManifest.xml:22:5-24:47
+14        android:name="com.giva.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+14-->[androidx.core:core:1.16.0] C:\Users\ADITYA GIRI\.gradle\caches\9.5.0\transforms\d05e32f92fa3f4ae894a61b5ef38cce5\transformed\core-1.16.0\AndroidManifest.xml:23:9-81
+15        android:protectionLevel="signature" />
+15-->[androidx.core:core:1.16.0] C:\Users\ADITYA GIRI\.gradle\caches\9.5.0\transforms\d05e32f92fa3f4ae894a61b5ef38cce5\transformed\core-1.16.0\AndroidManifest.xml:24:9-44
+16
+17    <uses-permission android:name="com.giva.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
+17-->[androidx.core:core:1.16.0] C:\Users\ADITYA GIRI\.gradle\caches\9.5.0\transforms\d05e32f92fa3f4ae894a61b5ef38cce5\transformed\core-1.16.0\AndroidManifest.xml:26:5-97
+17-->[androidx.core:core:1.16.0] C:\Users\ADITYA GIRI\.gradle\caches\9.5.0\transforms\d05e32f92fa3f4ae894a61b5ef38cce5\transformed\core-1.16.0\AndroidManifest.xml:26:22-94
+18
+19    <application
+19-->C:\Users\ADITYA GIRI\Desktop\giva\android-app\app\src\main\AndroidManifest.xml:4:5-15:19
+20        android:allowBackup="true"
+20-->C:\Users\ADITYA GIRI\Desktop\giva\android-app\app\src\main\AndroidManifest.xml:5:9-35
+21        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+21-->[androidx.core:core:1.16.0] C:\Users\ADITYA GIRI\.gradle\caches\9.5.0\transforms\d05e32f92fa3f4ae894a61b5ef38cce5\transformed\core-1.16.0\AndroidManifest.xml:28:18-86
+22        android:debuggable="true"
+23        android:extractNativeLibs="false"
+24        android:label="GIVA"
+24-->C:\Users\ADITYA GIRI\Desktop\giva\android-app\app\src\main\AndroidManifest.xml:6:9-29
+25        android:supportsRtl="true"
+25-->C:\Users\ADITYA GIRI\Desktop\giva\android-app\app\src\main\AndroidManifest.xml:8:9-35
+26        android:theme="@android:style/Theme.Material.Light.NoActionBar" >
+26-->C:\Users\ADITYA GIRI\Desktop\giva\android-app\app\src\main\AndroidManifest.xml:7:9-72
+27        <activity
+27-->C:\Users\ADITYA GIRI\Desktop\giva\android-app\app\src\main\AndroidManifest.xml:9:9-14:20
+28            android:name="com.giva.app.MainActivity"
+28-->C:\Users\ADITYA GIRI\Desktop\giva\android-app\app\src\main\AndroidManifest.xml:9:19-47
+29            android:exported="true" >
+29-->C:\Users\ADITYA GIRI\Desktop\giva\android-app\app\src\main\AndroidManifest.xml:9:48-71
+30            <intent-filter>
+30-->C:\Users\ADITYA GIRI\Desktop\giva\android-app\app\src\main\AndroidManifest.xml:10:13-13:29
+31                <action android:name="android.intent.action.MAIN" />
+31-->C:\Users\ADITYA GIRI\Desktop\giva\android-app\app\src\main\AndroidManifest.xml:11:17-69
+31-->C:\Users\ADITYA GIRI\Desktop\giva\android-app\app\src\main\AndroidManifest.xml:11:25-66
+32
+33                <category android:name="android.intent.category.LAUNCHER" />
+33-->C:\Users\ADITYA GIRI\Desktop\giva\android-app\app\src\main\AndroidManifest.xml:12:17-77
+33-->C:\Users\ADITYA GIRI\Desktop\giva\android-app\app\src\main\AndroidManifest.xml:12:27-74
+34            </intent-filter>
+35        </activity>
+36
+37        <uses-library
+37-->[androidx.window:window:1.5.0] C:\Users\ADITYA GIRI\.gradle\caches\9.5.0\transforms\8e376daeb5caff7693f02e1d8c8f1e4e\transformed\jetified-window-1.5.0\AndroidManifest.xml:23:9-25:40
+38            android:name="androidx.window.extensions"
+38-->[androidx.window:window:1.5.0] C:\Users\ADITYA GIRI\.gradle\caches\9.5.0\transforms\8e376daeb5caff7693f02e1d8c8f1e4e\transformed\jetified-window-1.5.0\AndroidManifest.xml:24:13-54
+39            android:required="false" />
+39-->[androidx.window:window:1.5.0] C:\Users\ADITYA GIRI\.gradle\caches\9.5.0\transforms\8e376daeb5caff7693f02e1d8c8f1e4e\transformed\jetified-window-1.5.0\AndroidManifest.xml:25:13-37
+40        <uses-library
+40-->[androidx.window:window:1.5.0] C:\Users\ADITYA GIRI\.gradle\caches\9.5.0\transforms\8e376daeb5caff7693f02e1d8c8f1e4e\transformed\jetified-window-1.5.0\AndroidManifest.xml:26:9-28:40
+41            android:name="androidx.window.sidecar"
+41-->[androidx.window:window:1.5.0] C:\Users\ADITYA GIRI\.gradle\caches\9.5.0\transforms\8e376daeb5caff7693f02e1d8c8f1e4e\transformed\jetified-window-1.5.0\AndroidManifest.xml:27:13-51
+42            android:required="false" />
+42-->[androidx.window:window:1.5.0] C:\Users\ADITYA GIRI\.gradle\caches\9.5.0\transforms\8e376daeb5caff7693f02e1d8c8f1e4e\transformed\jetified-window-1.5.0\AndroidManifest.xml:28:13-37
+43
+44        <provider
+44-->[androidx.emoji2:emoji2:1.4.0] C:\Users\ADITYA GIRI\.gradle\caches\9.5.0\transforms\bc9380bf7c9264dbf4a99fc5f55fd39f\transformed\jetified-emoji2-1.4.0\AndroidManifest.xml:24:9-32:20
+45            android:name="androidx.startup.InitializationProvider"
+45-->[androidx.emoji2:emoji2:1.4.0] C:\Users\ADITYA GIRI\.gradle\caches\9.5.0\transforms\bc9380bf7c9264dbf4a99fc5f55fd39f\transformed\jetified-emoji2-1.4.0\AndroidManifest.xml:25:13-67
+46            android:authorities="com.giva.app.androidx-startup"
+46-->[androidx.emoji2:emoji2:1.4.0] C:\Users\ADITYA GIRI\.gradle\caches\9.5.0\transforms\bc9380bf7c9264dbf4a99fc5f55fd39f\transformed\jetified-emoji2-1.4.0\AndroidManifest.xml:26:13-68
+47            android:exported="false" >
+47-->[androidx.emoji2:emoji2:1.4.0] C:\Users\ADITYA GIRI\.gradle\caches\9.5.0\transforms\bc9380bf7c9264dbf4a99fc5f55fd39f\transformed\jetified-emoji2-1.4.0\AndroidManifest.xml:27:13-37
+48            <meta-data
+48-->[androidx.emoji2:emoji2:1.4.0] C:\Users\ADITYA GIRI\.gradle\caches\9.5.0\transforms\bc9380bf7c9264dbf4a99fc5f55fd39f\transformed\jetified-emoji2-1.4.0\AndroidManifest.xml:29:13-31:52
+49                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+49-->[androidx.emoji2:emoji2:1.4.0] C:\Users\ADITYA GIRI\.gradle\caches\9.5.0\transforms\bc9380bf7c9264dbf4a99fc5f55fd39f\transformed\jetified-emoji2-1.4.0\AndroidManifest.xml:30:17-75
+50                android:value="androidx.startup" />
+50-->[androidx.emoji2:emoji2:1.4.0] C:\Users\ADITYA GIRI\.gradle\caches\9.5.0\transforms\bc9380bf7c9264dbf4a99fc5f55fd39f\transformed\jetified-emoji2-1.4.0\AndroidManifest.xml:31:17-49
+51            <meta-data
+51-->[androidx.lifecycle:lifecycle-process:2.10.0] C:\Users\ADITYA GIRI\.gradle\caches\9.5.0\transforms\f592803c72d022ff13588e94265fda87\transformed\jetified-lifecycle-process-2.10.0\AndroidManifest.xml:29:13-31:52
+52                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
+52-->[androidx.lifecycle:lifecycle-process:2.10.0] C:\Users\ADITYA GIRI\.gradle\caches\9.5.0\transforms\f592803c72d022ff13588e94265fda87\transformed\jetified-lifecycle-process-2.10.0\AndroidManifest.xml:30:17-78
+53                android:value="androidx.startup" />
+53-->[androidx.lifecycle:lifecycle-process:2.10.0] C:\Users\ADITYA GIRI\.gradle\caches\9.5.0\transforms\f592803c72d022ff13588e94265fda87\transformed\jetified-lifecycle-process-2.10.0\AndroidManifest.xml:31:17-49
+54            <meta-data
+54-->[androidx.profileinstaller:profileinstaller:1.4.1] C:\Users\ADITYA GIRI\.gradle\caches\9.5.0\transforms\6f4b272d95f14b32a59ce7ecebcda1da\transformed\jetified-profileinstaller-1.4.1\AndroidManifest.xml:29:13-31:52
+55                android:name="androidx.profileinstaller.ProfileInstallerInitializer"
+55-->[androidx.profileinstaller:profileinstaller:1.4.1] C:\Users\ADITYA GIRI\.gradle\caches\9.5.0\transforms\6f4b272d95f14b32a59ce7ecebcda1da\transformed\jetified-profileinstaller-1.4.1\AndroidManifest.xml:30:17-85
+56                android:value="androidx.startup" />
+56-->[androidx.profileinstaller:profileinstaller:1.4.1] C:\Users\ADITYA GIRI\.gradle\caches\9.5.0\transforms\6f4b272d95f14b32a59ce7ecebcda1da\transformed\jetified-profileinstaller-1.4.1\AndroidManifest.xml:31:17-49
+57        </provider>
+58
+59        <receiver
+59-->[androidx.profileinstaller:profileinstaller:1.4.1] C:\Users\ADITYA GIRI\.gradle\caches\9.5.0\transforms\6f4b272d95f14b32a59ce7ecebcda1da\transformed\jetified-profileinstaller-1.4.1\AndroidManifest.xml:34:9-52:20
+60            android:name="androidx.profileinstaller.ProfileInstallReceiver"
+60-->[androidx.profileinstaller:profileinstaller:1.4.1] C:\Users\ADITYA GIRI\.gradle\caches\9.5.0\transforms\6f4b272d95f14b32a59ce7ecebcda1da\transformed\jetified-profileinstaller-1.4.1\AndroidManifest.xml:35:13-76
+61            android:directBootAware="false"
+61-->[androidx.profileinstaller:profileinstaller:1.4.1] C:\Users\ADITYA GIRI\.gradle\caches\9.5.0\transforms\6f4b272d95f14b32a59ce7ecebcda1da\transformed\jetified-profileinstaller-1.4.1\AndroidManifest.xml:36:13-44
+62            android:enabled="true"
+62-->[androidx.profileinstaller:profileinstaller:1.4.1] C:\Users\ADITYA GIRI\.gradle\caches\9.5.0\transforms\6f4b272d95f14b32a59ce7ecebcda1da\transformed\jetified-profileinstaller-1.4.1\AndroidManifest.xml:37:13-35
+63            android:exported="true"
+63-->[androidx.profileinstaller:profileinstaller:1.4.1] C:\Users\ADITYA GIRI\.gradle\caches\9.5.0\transforms\6f4b272d95f14b32a59ce7ecebcda1da\transformed\jetified-profileinstaller-1.4.1\AndroidManifest.xml:38:13-36
+64            android:permission="android.permission.DUMP" >
+64-->[androidx.profileinstaller:profileinstaller:1.4.1] C:\Users\ADITYA GIRI\.gradle\caches\9.5.0\transforms\6f4b272d95f14b32a59ce7ecebcda1da\transformed\jetified-profileinstaller-1.4.1\AndroidManifest.xml:39:13-57
+65            <intent-filter>
+65-->[androidx.profileinstaller:profileinstaller:1.4.1] C:\Users\ADITYA GIRI\.gradle\caches\9.5.0\transforms\6f4b272d95f14b32a59ce7ecebcda1da\transformed\jetified-profileinstaller-1.4.1\AndroidManifest.xml:40:13-42:29
+66                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
+66-->[androidx.profileinstaller:profileinstaller:1.4.1] C:\Users\ADITYA GIRI\.gradle\caches\9.5.0\transforms\6f4b272d95f14b32a59ce7ecebcda1da\transformed\jetified-profileinstaller-1.4.1\AndroidManifest.xml:41:17-91
+66-->[androidx.profileinstaller:profileinstaller:1.4.1] C:\Users\ADITYA GIRI\.gradle\caches\9.5.0\transforms\6f4b272d95f14b32a59ce7ecebcda1da\transformed\jetified-profileinstaller-1.4.1\AndroidManifest.xml:41:25-88
+67            </intent-filter>
+68            <intent-filter>
+68-->[androidx.profileinstaller:profileinstaller:1.4.1] C:\Users\ADITYA GIRI\.gradle\caches\9.5.0\transforms\6f4b272d95f14b32a59ce7ecebcda1da\transformed\jetified-profileinstaller-1.4.1\AndroidManifest.xml:43:13-45:29
+69                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
+69-->[androidx.profileinstaller:profileinstaller:1.4.1] C:\Users\ADITYA GIRI\.gradle\caches\9.5.0\transforms\6f4b272d95f14b32a59ce7ecebcda1da\transformed\jetified-profileinstaller-1.4.1\AndroidManifest.xml:44:17-85
+69-->[androidx.profileinstaller:profileinstaller:1.4.1] C:\Users\ADITYA GIRI\.gradle\caches\9.5.0\transforms\6f4b272d95f14b32a59ce7ecebcda1da\transformed\jetified-profileinstaller-1.4.1\AndroidManifest.xml:44:25-82
+70            </intent-filter>
+71            <intent-filter>
+71-->[androidx.profileinstaller:profileinstaller:1.4.1] C:\Users\ADITYA GIRI\.gradle\caches\9.5.0\transforms\6f4b272d95f14b32a59ce7ecebcda1da\transformed\jetified-profileinstaller-1.4.1\AndroidManifest.xml:46:13-48:29
+72                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
+72-->[androidx.profileinstaller:profileinstaller:1.4.1] C:\Users\ADITYA GIRI\.gradle\caches\9.5.0\transforms\6f4b272d95f14b32a59ce7ecebcda1da\transformed\jetified-profileinstaller-1.4.1\AndroidManifest.xml:47:17-88
+72-->[androidx.profileinstaller:profileinstaller:1.4.1] C:\Users\ADITYA GIRI\.gradle\caches\9.5.0\transforms\6f4b272d95f14b32a59ce7ecebcda1da\transformed\jetified-profileinstaller-1.4.1\AndroidManifest.xml:47:25-85
+73            </intent-filter>
+74            <intent-filter>
+74-->[androidx.profileinstaller:profileinstaller:1.4.1] C:\Users\ADITYA GIRI\.gradle\caches\9.5.0\transforms\6f4b272d95f14b32a59ce7ecebcda1da\transformed\jetified-profileinstaller-1.4.1\AndroidManifest.xml:49:13-51:29
+75                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
+75-->[androidx.profileinstaller:profileinstaller:1.4.1] C:\Users\ADITYA GIRI\.gradle\caches\9.5.0\transforms\6f4b272d95f14b32a59ce7ecebcda1da\transformed\jetified-profileinstaller-1.4.1\AndroidManifest.xml:50:17-95
+75-->[androidx.profileinstaller:profileinstaller:1.4.1] C:\Users\ADITYA GIRI\.gradle\caches\9.5.0\transforms\6f4b272d95f14b32a59ce7ecebcda1da\transformed\jetified-profileinstaller-1.4.1\AndroidManifest.xml:50:25-92
+76            </intent-filter>
+77        </receiver>
+78    </application>
+79
+80</manifest>

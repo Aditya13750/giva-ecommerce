@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">GIVA</string>
+    <string name="title_activity_main">GIVA</string>
+    <string name="package_name">com.giva.orderdetails</string>
+    <string name="custom_url_scheme">com.giva.orderdetails</string>
+</resources>
