@@ -45,12 +45,12 @@ const state = {
 }
 
 const products = [
-  { id: 1, name: '925 Silver Charm Finger Ring', price: 1819, mrp: 5499, rating: '4.2', reviews: '123', image: productImage, exact: true, tag: 'Bestseller' },
-  { id: 2, name: 'Silver Evil Eye Bracelet', price: 5599, mrp: 8999, rating: '4.8', reviews: '1.4k', image: '', exact: false, tag: 'New' },
-  { id: 3, name: 'Rose Gold Heart Pendant', price: 2499, mrp: 3999, rating: '4.6', reviews: '842', image: '', exact: false, tag: 'Trending' },
-  { id: 4, name: 'Silver Zircon Hoop Earrings', price: 3299, mrp: 4999, rating: '4.5', reviews: '620', image: '', exact: false, tag: 'Popular' },
-  { id: 5, name: 'Gold Plated Chain Necklace', price: 4299, mrp: 6999, rating: '4.7', reviews: '510', image: '', exact: false, tag: 'New' },
-  { id: 6, name: 'Men’s Silver Curb Chain', price: 2999, mrp: 4499, rating: '4.4', reviews: '380', image: '', exact: false, tag: 'Bestseller' },
+  { id: 1, name: '925 Silver Charm Finger Ring', price: 1819, mrp: 5499, rating: '4.2', reviews: '123', image: productImage, tag: 'Bestseller' },
+  { id: 2, name: 'Silver Evil Eye Bracelet', price: 5599, mrp: 8999, rating: '4.8', reviews: '1.4k', image: 'https://cdn.shopify.com/s/files/1/0061/8378/0442/files/BR0713_1_6788a31f-58df-44de-9b4b-cbdaee88f214.jpg?v=1786452180', tag: 'New' },
+  { id: 3, name: 'Rose Gold Heart Pendant', price: 2499, mrp: 3999, rating: '4.6', reviews: '842', image: 'https://cdn.shopify.com/s/files/1/0061/8378/0442/files/PD01476_1_9aea172c-9155-4d45-8ecd-01ac9cca5002.jpg?v=1789896892', tag: 'Trending' },
+  { id: 4, name: 'Silver Zircon Hoop Earrings', price: 3299, mrp: 4999, rating: '4.5', reviews: '620', image: 'https://cdn.shopify.com/s/files/1/0061/8378/0442/files/ER0289_1_52e22345-46e3-44c6-a530-01330de517db.jpg?v=1786451788', tag: 'Popular' },
+  { id: 5, name: 'Gold Plated Chain Necklace', price: 4299, mrp: 6999, rating: '4.7', reviews: '510', image: 'https://cdn.shopify.com/s/files/1/0061/8378/0442/files/CH0204_1_9de2c4c8-7db2-479d-80b0-d52a8f09ac4c.jpg?v=1786592764', tag: 'New' },
+  { id: 6, name: 'Men’s Silver Curb Chain', price: 2999, mrp: 4499, rating: '4.4', reviews: '380', image: 'https://cdn.shopify.com/s/files/1/0061/8378/0442/files/CH0230_1_6e7f3935-c72d-43b0-abd0-f686f28bf597.jpg?v=1786452075', tag: 'Bestseller' },
 ]
 
 function icon(name: string, size = 22) {
@@ -135,7 +135,7 @@ function bottomNav(active: string) {
 
 function productCard(p: typeof products[number], compact = false) {
   const wished = state.wishlist.has(p.id)
-  const image = p.exact ? `<img src="${p.image}" alt="${p.name}"/>` : `<div class="product-art art-${p.id}" aria-label="${p.name}"><div class="jewel j-${p.id}"></div></div>`
+  const image = `<img src="${p.image}" alt="${p.name}" loading="lazy" onerror="this.remove()"/>`
   return `<article class="product-card ${compact ? 'compact' : ''}" data-product="${p.id}"><div class="product-media">${image}<button class="wish ${wished ? 'wished' : ''}" data-wish="${p.id}">${wished ? '♥' : '♡'}</button><span class="rating">★ ${p.rating} <small>| ${p.reviews}</small></span></div><div class="product-info"><h3>${p.name}</h3><div class="price"><strong>₹${p.price.toLocaleString('en-IN')}</strong><del>₹${p.mrp.toLocaleString('en-IN')}</del></div></div></article>`
 }
 
@@ -157,9 +157,7 @@ function categories() {
 function product() {
   const p = products.find(item => item.id === state.selectedProductId) || products[0]
   const discount = Math.round((1 - p.price / p.mrp) * 100)
-  const media = p.exact
-    ? `<img src="${p.image}" alt="${p.name}"/>`
-    : `<div class="product-art detail-art art-${p.id}"><div class="jewel j-${p.id}"></div></div>`
+  const media = `<img src="${p.image}" alt="${p.name}" onerror="this.remove()"/>`
   const title = p.id === 1 ? '925 Sterling Silver Charm fingerRing, Adjustable Rings For Women.' : p.name
   const options = p.id === 1
     ? '<button class="size-chip">Adjustable</button><div class="metal"><b>Selected Plating:</b> Rhodium</div>'
@@ -172,7 +170,7 @@ function cart() {
     return `${header('Shopping Cart')}<main class="page scroll-page"><div class="content-pad"><div class="empty"><b>🛒</b><h2>Your cart is empty</h2><p>Add jewellery before placing an order.</p><button data-nav="categories">Explore Jewellery</button></div></div></main>`
   }
   const p = products.find(item => item.id === state.selectedProductId) || products[0]
-  const cartMedia = p.exact ? `<img src="${p.image}" alt="${p.name}"/>` : `<div class="cart-art art-${p.id}"><div class="jewel j-${p.id}"></div></div>`
+  const cartMedia = `<img src="${p.image}" alt="${p.name}" onerror="this.remove()"/>`
   return `${header('Shopping Cart')}<main class="page scroll-page"><div class="content-pad"><div class="cart-card">${cartMedia}<div><h3>${p.name}</h3><p>${p.id === 1 ? 'Adjustable • Silver • Rhodium' : 'Standard • Premium finish'}</p><div class="qty"><button id="qty-minus">−</button><span>${state.cart}</span><button id="qty-plus">+</button></div><strong>₹${p.price.toLocaleString('en-IN')}</strong></div></div><button class="coupon-row"><span>◎</span><b>Apply Coupon</b><em>View offers ›</em></button><section class="price-box"><h2>Price Details</h2><div><span>Product price</span><b>₹${p.price.toLocaleString('en-IN')}</b></div><div class="green"><span>Diwali discount (simulated)</span><b>-₹${p.price.toLocaleString('en-IN')}</b></div><div><span>Delivery</span><b>₹0</b></div><div class="total"><span>Total payable</span><b>₹0</b></div></section><button class="checkout" data-nav="checkout">Continue to Checkout</button></div></main>`
 }
 
