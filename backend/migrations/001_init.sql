@@ -2,7 +2,8 @@ CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
 CREATE TABLE IF NOT EXISTS users (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(), name TEXT NOT NULL, email TEXT UNIQUE,
-  phone TEXT UNIQUE, password_hash TEXT NOT NULL, created_at TIMESTAMPTZ DEFAULT now()
+  phone TEXT UNIQUE, password_hash TEXT NOT NULL, phone_verified BOOLEAN NOT NULL DEFAULT true,
+  created_at TIMESTAMPTZ DEFAULT now()
 );
 CREATE TABLE IF NOT EXISTS products (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(), name TEXT NOT NULL, description TEXT,
@@ -13,8 +14,17 @@ CREATE TABLE IF NOT EXISTS orders (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(), user_id UUID REFERENCES users(id),
   order_number TEXT UNIQUE NOT NULL, order_date DATE NOT NULL, status TEXT NOT NULL,
   subtotal NUMERIC(12,2), discount NUMERIC(12,2), delivery_charge NUMERIC(12,2),
-  final_amount NUMERIC(12,2), payment_status TEXT, payment_method TEXT, record_type TEXT
+  final_amount NUMERIC(12,2), payment_status TEXT, payment_method TEXT, record_type TEXT,
+  recipient_name TEXT, recipient_phone TEXT, shipping_address TEXT,
+  shipping_city TEXT, shipping_state TEXT, shipping_pincode TEXT
 );
+ALTER TABLE users ADD COLUMN IF NOT EXISTS phone_verified BOOLEAN NOT NULL DEFAULT true;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS recipient_name TEXT;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS recipient_phone TEXT;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS shipping_address TEXT;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS shipping_city TEXT;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS shipping_state TEXT;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS shipping_pincode TEXT;
 CREATE TABLE IF NOT EXISTS order_items (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(), order_id UUID REFERENCES orders(id),
   product_id UUID REFERENCES products(id), quantity INTEGER DEFAULT 1, unit_price NUMERIC(12,2)
