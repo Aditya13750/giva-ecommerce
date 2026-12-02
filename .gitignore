@@ -7,10 +7,38 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
+# Dependencies
 node_modules
+**/node_modules
+
+# Production builds
 dist
+**/dist
+build
+**/build
 dist-ssr
 *.local
+android/app/build
+android-app/app/build
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Android
+*.apk
+*.aab
+*.jks
+*.keystore
+local.properties
+android/.gradle
+android-app/.gradle
+android/.idea
+android-app/.idea
 
 # Editor directories and files
 .vscode/*
@@ -22,3 +50,10 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# OS and temporary files
+Thumbs.db
+*.tmp
+*.temp
+.cache
+coverage
