@@ -2,16 +2,19 @@ import { Link } from 'react-router-dom'
 import { useShop } from '../context/ShopContext.jsx'
 
 const categories = [
-  ['Rings','https://cdn.shopify.com/s/files/1/0061/8378/0442/files/1_1c4d8304-3dc7-4825-8235-51bfbeac6fbe.jpg?v=1781264166'],
-  ['Earrings','https://cdn.shopify.com/s/files/1/0061/8378/0442/files/4_301e3605-a7b5-4e04-a4df-8f0acbe4eab4.jpg?v=1781264166'],
-  ['Necklaces','https://cdn.shopify.com/s/files/1/0061/8378/0442/files/5_28dbdf4c-9bb7-4eaf-a7ab-6c4aaf7a3c43.jpg?v=1781264166'],
-  ['Bracelets','https://cdn.shopify.com/s/files/1/0061/8378/0442/files/6_6bd39fd4-e8a4-4ad3-8d3c-18afc8aa3ec3.jpg?v=1781264166'],
-  ['Pendants','https://cdn.shopify.com/s/files/1/0061/8378/0442/files/7_ab96b730-21e1-41c5-b1d2-4a17d9c869bb.jpg?v=1781264166'],
-  ['Anklets','https://cdn.shopify.com/s/files/1/0061/8378/0442/files/8_e66fcd1c-ef42-47e8-8962-f0bd9f9a8a6f.jpg?v=1781264166'],
-  ['Gifts','https://cdn.shopify.com/s/files/1/0061/8378/0442/files/10_ec4e5572-0970-42d9-9f47-d3c0d92dbbc5.jpg?v=1781264166']
+  ['Rings','/assets/ring.jpg'],
+  ['Earrings','/assets/earrings.jpg'],
+  ['Necklaces','/assets/pendant.jpg'],
+  ['Bracelets','/assets/bracelet.jpg'],
+  ['Pendants','/assets/pendant.jpg'],
+  ['Anklets','/assets/bracelet.jpg'],
+  ['Gifts','/assets/ring-butterfly.jpg']
 ]
 
-const hideFailedImage = event => event.currentTarget.classList.add('image-failed')
+const hideFailedImage = event => {
+  event.currentTarget.onerror = null
+  event.currentTarget.src = '/assets/ring.jpg'
+}
 
 export default function Home() {
   const { products } = useShop()

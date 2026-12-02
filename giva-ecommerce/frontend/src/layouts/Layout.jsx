@@ -15,7 +15,7 @@ export default function Layout() {
     <div className="promo-bar"><span>Extra 10% off on your first order — use GIVA10</span></div>
     <header className="topbar">
       <div className="nav-wrap">
-        <button className={`hamburger ${menuOpen ? 'active' : ''}`} type="button" aria-label="Toggle menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(open => !open)}><span/><span/><span/></button>
+        <button className={`hamburger ${menuOpen ? 'active' : ''}`} type="button" aria-label="Toggle menu" aria-expanded={menuOpen} aria-controls="site-menu" onClick={() => setMenuOpen(open => !open)}><span/><span/><span/></button>
         <Link className="logo" to="/" aria-label="GIVA home">GIVA<span>GOLD</span></Link>
         <form className="search" onSubmit={submitSearch}><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search for Rings, Earrings, Gifts..." /><button aria-label="Search">⌕</button></form>
         <nav className="account-nav"><Link to={user ? '/profile' : '/login'}>{user ? 'Profile' : 'Login'}</Link><Link to="/wishlist" aria-label="Wishlist">♡</Link><Link to="/cart" aria-label="Cart">Bag <span className="bag-icon">◯</span>{cartCount ? <b>{cartCount}</b> : null}</Link></nav>
@@ -24,6 +24,17 @@ export default function Layout() {
         <Link to="/products" onClick={() => setMenuOpen(false)}>All Jewellery</Link><Link to="/products?category=Rings" onClick={() => setMenuOpen(false)}>Rings</Link><Link to="/products?category=Earrings" onClick={() => setMenuOpen(false)}>Earrings</Link><Link to="/products?category=Necklaces" onClick={() => setMenuOpen(false)}>Necklaces</Link><Link to="/products?category=Bracelets" onClick={() => setMenuOpen(false)}>Bracelets</Link><Link to="/products?category=Pendants" onClick={() => setMenuOpen(false)}>Pendants</Link><Link to="/products?category=Anklets" onClick={() => setMenuOpen(false)}>Anklets</Link><Link to="/products?category=Men's Jewellery" onClick={() => setMenuOpen(false)}>For Him</Link><Link to="/products?category=Kids Jewellery" onClick={() => setMenuOpen(false)}>For Kids</Link><Link to="/products?category=Gifts" onClick={() => setMenuOpen(false)}>Gifts</Link>
       </div>
     </header>
+    {menuOpen && <div className="menu-backdrop" onClick={() => setMenuOpen(false)}>
+      <nav className="menu-drawer" id="site-menu" aria-label="Site menu" onClick={event => event.stopPropagation()}>
+        <div className="menu-drawer-header"><span>GIVA</span><button type="button" aria-label="Close menu" onClick={() => setMenuOpen(false)}>×</button></div>
+        <Link to="/orders" onClick={() => setMenuOpen(false)}>My Orders</Link>
+        <Link to={user ? '/profile' : '/login'} onClick={() => setMenuOpen(false)}>{user ? 'My Profile' : 'Login'}</Link>
+        <Link to="/wishlist" onClick={() => setMenuOpen(false)}>Wishlist</Link>
+        <Link to="/cart" onClick={() => setMenuOpen(false)}>Shopping Bag</Link>
+        <Link to="/products" onClick={() => setMenuOpen(false)}>All Jewellery</Link>
+        <Link to="/products?category=Gifts" onClick={() => setMenuOpen(false)}>Gifts</Link>
+      </nav>
+    </div>}
     <main><Outlet /></main>
     <footer><div><b>GIVA Jewellery</b><p>Independent jewellery e-commerce portfolio demo.</p></div><div><b>Customer Care</b><p>Help • Returns • Contact</p></div></footer>
   </>

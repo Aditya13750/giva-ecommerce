@@ -5,16 +5,16 @@ const ShopContext = createContext(null)
 export const useShop = () => useContext(ShopContext)
 
 const sampleProducts = [
-  { id: 'ring-silver', name: 'Silver Classic Solitaire Ring', description: 'A timeless silver solitaire ring with a brilliant zircon centre.', image_url: 'https://cdn.shopify.com/s/files/1/0061/8378/0442/files/R03645_1_67e0bf09-da84-4bb1-a265-c51732664c39.jpg?v=1786555906', original_price: 8399, selling_price: 3999, category: 'Rings', inventory: 30, rating: 4.9, rating_count: 377 },
-  { id: 'ring-butterfly', name: 'Rose Gold Butterfly Flower Ring', description: 'Rose gold plated ring with floral and butterfly zircon detailing.', image_url: 'https://cdn.shopify.com/s/files/1/0061/8378/0442/files/R01347_1_b6434100-9a3d-45f9-a486-98abf506bbbb.jpg?v=1786562250', original_price: 5999, selling_price: 1399, category: 'Rings', inventory: 25, rating: 4.8, rating_count: 232 },
+  { id: 'ring-silver', name: 'Silver Classic Solitaire Ring', description: 'A timeless silver solitaire ring with a brilliant zircon centre.', image_url: '/assets/ring.jpg', original_price: 8399, selling_price: 3999, category: 'Rings', inventory: 30, rating: 4.9, rating_count: 377 },
+  { id: 'ring-butterfly', name: 'Rose Gold Butterfly Flower Ring', description: 'Rose gold plated ring with floral and butterfly zircon detailing.', image_url: '/assets/ring-butterfly.jpg', original_price: 5999, selling_price: 1399, category: 'Rings', inventory: 25, rating: 4.8, rating_count: 232 },
   { id: 'ring-couple', name: 'Silver Minimal Couple Rings', description: 'A refined matching pair of silver couple bands.', image_url: 'https://cdn.shopify.com/s/files/1/0061/8378/0442/files/R02205_1_14931745-02b2-456f-a4f7-8d1f9150360b.jpg?v=1786561442', original_price: 9899, selling_price: 4999, category: 'Rings', inventory: 20, rating: 4.9, rating_count: 202 },
-  { id: 'earrings-drizzle', name: 'Silver Zircon Drizzle Drop Earrings', description: 'Sparkling zircon drop earrings for everyday elegance.', image_url: 'https://cdn.shopify.com/s/files/1/0061/8378/0442/files/ER03125_1_29c0fc55-4171-45aa-b977-aefc5994d300.jpg?v=1786593704', original_price: 5499, selling_price: 3499, category: 'Earrings', inventory: 32, rating: 4.9, rating_count: 567 },
+  { id: 'earrings-drizzle', name: 'Silver Zircon Drizzle Drop Earrings', description: 'Sparkling zircon drop earrings for everyday elegance.', image_url: '/assets/earrings.jpg', original_price: 5499, selling_price: 3499, category: 'Earrings', inventory: 32, rating: 4.9, rating_count: 567 },
   { id: 'earrings-pearl', name: 'Silver Pearl Drop Earrings', description: 'Freshwater pearl earrings with sparkling zircon accents.', image_url: 'https://cdn.shopify.com/s/files/1/0061/8378/0442/files/ER0376_1_6b653af7-db46-4f1a-ac04-2193aeb4e4c9.jpg?v=1786451400', original_price: 5099, selling_price: 1999, category: 'Earrings', inventory: 28, rating: 4.8, rating_count: 395 },
   { id: 'earrings-butterfly', name: 'Rose Gold Butterfly Sui Dhaga Earrings', description: 'Rose gold butterfly motif earrings with fine dangling chains.', image_url: 'https://cdn.shopify.com/s/files/1/0061/8378/0442/files/ER03125_1_29c0fc55-4171-45aa-b977-aefc5994d300.jpg?v=1786593704', original_price: 2199, selling_price: 1299, category: 'Earrings', inventory: 35, rating: 4.7, rating_count: 248 },
-  { id: 'bracelet-glitter', name: 'Silver Beautiful Glittering Bracelet', description: 'A sleek adjustable bracelet with a glittering zircon motif.', image_url: 'https://cdn.shopify.com/s/files/1/0061/8378/0442/files/BR0714_1_84681fad-02c8-465f-acf6-ba0a8276e6c0.jpg?v=1786452181', original_price: 5099, selling_price: 2599, category: 'Bracelets', inventory: 22, rating: 4.8, rating_count: 183 },
+  { id: 'bracelet-glitter', name: 'Silver Beautiful Glittering Bracelet', description: 'A sleek adjustable bracelet with a glittering zircon motif.', image_url: '/assets/bracelet.jpg', original_price: 5099, selling_price: 2599, category: 'Bracelets', inventory: 22, rating: 4.8, rating_count: 183 },
   { id: 'bracelet-heartlock', name: 'Silver Heartlock Bracelet', description: 'Elegant heartlock bracelet designed for everyday gifting.', image_url: 'https://cdn.shopify.com/s/files/1/0061/8378/0442/files/BR0626_1-min_e64a35c4-168a-4684-9aeb-ecca2bbba09f.jpg?v=1786558714', original_price: 10799, selling_price: 6699, category: 'Bracelets', inventory: 18, rating: 4.8, rating_count: 183 },
   { id: 'bracelet-trooper', name: 'Silver Trooper Bracelet For Him', description: 'A bold silver bracelet created for men.', image_url: 'https://cdn.shopify.com/s/files/1/0061/8378/0442/files/BR01867_1_c1a31934-1a42-4055-9b40-a8ea0820b8c1.jpg?v=1788434247', original_price: 8199, selling_price: 5199, category: 'Bracelets', inventory: 16, rating: 4.8, rating_count: 246 },
-  { id: 'pendant-angel', name: 'Silver Angel Wings of Protection Necklace', description: 'A heart-shaped zircon pendant protected by silver angel wings.', image_url: 'https://cdn.shopify.com/s/files/1/0061/8378/0442/files/PD0942_1_a0ad42c1-9928-403e-a92c-b1e81d12bbcd.jpg?v=1786601396', original_price: 5999, selling_price: 3799, category: 'Pendants', inventory: 24, rating: 4.8, rating_count: 742 },
+  { id: 'pendant-angel', name: 'Silver Angel Wings of Protection Necklace', description: 'A heart-shaped zircon pendant protected by silver angel wings.', image_url: '/assets/pendant.jpg', original_price: 5999, selling_price: 3799, category: 'Pendants', inventory: 24, rating: 4.8, rating_count: 742 },
   { id: 'pendant-heart', name: 'Rose Gold Heart Pendant with Link Chain', description: 'A romantic rose gold heart pendant necklace.', image_url: 'https://cdn.shopify.com/s/files/1/0061/8378/0442/files/PD01476_1_9aea172c-9155-4d45-8ecd-01ac9cca5002.jpg?v=1789896892', original_price: 6199, selling_price: 1999, category: 'Pendants', inventory: 26, rating: 4.8, rating_count: 454 },
   { id: 'necklace-dreamland', name: 'Rose Gold Dreamland Necklace', description: 'A delicate rose gold necklace inspired by a starlit sky.', image_url: 'https://cdn.shopify.com/s/files/1/0061/8378/0442/files/PD03287_5.jpg?v=1776406350', original_price: 8799, selling_price: 3999, category: 'Necklaces', inventory: 21, rating: 4.8, rating_count: 328 },
   { id: 'necklace-star', name: 'Golden Star Constellation Necklace', description: 'Golden constellation necklace for an effortless statement.', image_url: 'https://cdn.shopify.com/s/files/1/0061/8378/0442/files/TLPD0562_1.jpg?v=1795694687', original_price: 5499, selling_price: 2999, category: 'Necklaces', inventory: 19, rating: 4.8, rating_count: 960 },
@@ -28,6 +28,15 @@ const sampleProducts = [
   { id: 'gift-set-valentine', name: 'Rose Gold Princess Set of Three', description: 'A coordinated pendant, ring and earrings gifting set.', image_url: 'https://cdn.shopify.com/s/files/1/0061/8378/0442/files/PD01991_ER053_R01615_5.jpg?v=1714043075', original_price: 16799, selling_price: 9699, category: 'Gifts', inventory: 15, rating: 4.9, rating_count: 138 }
 ]
 
+const localImageFor = product => {
+  const category = String(product.category || '').toLowerCase()
+  if (category.includes('ring')) return String(product.name || '').includes('Butterfly') ? '/assets/ring-butterfly.jpg' : '/assets/ring.jpg'
+  if (category.includes('earring')) return '/assets/earrings.jpg'
+  if (category.includes('bracelet')) return '/assets/bracelet.jpg'
+  if (category.includes('pendant') || category.includes('necklace')) return '/assets/pendant.jpg'
+  return '/assets/ring.jpg'
+}
+
 export function ShopProvider({ children }) {
   const [products, setProducts] = useState(sampleProducts)
   const [cart, setCart] = useState(() => JSON.parse(localStorage.getItem('giva_cart') || '[]'))
@@ -35,7 +44,27 @@ export function ShopProvider({ children }) {
   const [user, setUser] = useState(() => JSON.parse(localStorage.getItem('giva_user') || 'null'))
   const [loading, setLoading] = useState(false)
 
-  useEffect(() => { api.get('/products').then(r => r.data?.length && setProducts(r.data)).catch(() => {}) }, [])
+  useEffect(() => {
+    api.get('/products').then(r => {
+      if (!r.data?.length) return
+      const remote = r.data.map((item, index) => {
+        const localMatch = sampleProducts.find(p => p.category === item.category) || sampleProducts[index % sampleProducts.length]
+        return {
+          ...item,
+          image_url: item.image_url || localImageFor(item),
+          selling_price: item.selling_price || localMatch?.selling_price,
+          original_price: item.original_price || localMatch?.original_price,
+          rating: localMatch?.rating || 4.5,
+          rating_count: localMatch?.rating_count || 100
+        }
+      })
+      const merged = [...remote]
+      sampleProducts.forEach(local => {
+        if (!merged.some(item => item.name === local.name)) merged.push(local)
+      })
+      setProducts(merged)
+    }).catch(() => {})
+  }, [])
 
   const addToCart = product => setCart(items => {
     const found = items.find(item => item.id === product.id)
